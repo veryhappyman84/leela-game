@@ -1,0 +1,12 @@
+{
+  "status": "incomplete_do_not_enable_automatic_classic_mode",
+  "confirmed_examples": {
+    "54": 68,
+    "55": 3,
+    "72": 51
+  },
+  "entryRoll": 6,
+  "entryCell": 6,
+  "goal": 68,
+  "maxCell": 72
+}
