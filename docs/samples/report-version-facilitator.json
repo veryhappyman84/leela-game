@@ -1,22 +1,22 @@
 {
-  "id": "id-29",
+  "id": "id-32",
   "sessionId": "id-1",
   "participantId": "id-2",
   "audience": "facilitator",
   "versionNumber": 1,
   "generator": "local-deterministic",
-  "generatorVersion": "local-report/1.0",
+  "generatorVersion": "local-report/1.1",
   "model": "none",
   "promptVersion": "none",
-  "sessionRevision": 23,
-  "inputHash": "e745b9588a0140128a0e8e4b3d1f9ab3389ee4815eec789aa28e685e90c6ddfb",
+  "sessionRevision": 25,
+  "inputHash": "724569261f47110de55a1159def65f8ff3bd892bb2dcfd4dd651f8ef44b376ad",
   "contentVersion": "1.2-draft",
   "classificationVersion": "1.0",
   "rulesVersion": "draft-1.2-partial",
-  "createdAt": "2026-01-01T10:37:00.000Z",
+  "createdAt": "2026-01-01T10:38:00.000Z",
   "status": "draft",
   "finalizedAt": null,
-  "completeness": "complete",
+  "completeness": "completed",
   "structuredOutput": {
     "schema": "leela-local-report",
     "schemaVersion": 1,
@@ -24,7 +24,7 @@
     "aiGenerated": false,
     "locale": "ru",
     "context": {
-      "generatorVersion": "local-report/1.0",
+      "generatorVersion": "local-report/1.1",
       "audience": "facilitator",
       "session": {
         "id": "id-1",
@@ -33,7 +33,7 @@
         "status": "ended_early",
         "createdAt": "2026-01-01T10:00:00.000Z",
         "startedAt": "2026-01-01T10:00:00.000Z",
-        "endedAt": "2026-01-01T10:37:00.000Z",
+        "endedAt": "2026-01-01T10:38:00.000Z",
         "boardEdition": "johari-72-unverified",
         "rulesVersion": "draft-1.2-partial",
         "contentVersion": "1.2-draft",
@@ -45,15 +45,24 @@
         "initialIntent": "Понять, куда двигаться в профессии",
         "intentCategory": "career",
         "finalIntent": "Выбрать одно направление и проверить его за месяц",
-        "insights": "Мне важнее право выбирать, чем «правильная» профессия.",
-        "intendedAction": "За месяц пройти пробный проект в выбранном направлении.",
+        "legacy": null,
         "consent": {
           "externalLLM": false,
           "sharing": false,
           "reportExport": true
         }
       },
-      "completeness": "complete",
+      "completeness": "completed",
+      "journeyStatus": "COMPLETED",
+      "journeyEndedBy": "goal",
+      "intentEvolution": {
+        "initialIntent": "Понять, куда двигаться в профессии",
+        "intermediateCount": 1,
+        "finalVersions": 1,
+        "currentFinalId": "id-26",
+        "latestWording": "Выбрать одно направление и проверить его за месяц",
+        "unchanged": false
+      },
       "steps": [
         {
           "eventId": "id-5",
@@ -164,7 +173,7 @@
           "discussionTopics": [
             "spirituality"
           ],
-          "dwellMs": 480000
+          "dwellMs": 540000
         }
       ],
       "cancelled": [
@@ -195,9 +204,9 @@
           "type": "session_resumed"
         },
         {
-          "eventId": "id-27",
-          "sequence": 15,
-          "at": "2026-01-01T10:37:00.000Z",
+          "eventId": "id-30",
+          "sequence": 17,
+          "at": "2026-01-01T10:38:00.000Z",
           "type": "session_ended"
         }
       ],
@@ -205,6 +214,7 @@
         {
           "id": "id-18",
           "eventId": "id-17",
+          "sequence": 9,
           "kind": "intermediate",
           "at": "2026-01-01T10:16:00.000Z",
           "moveNumber": 3,
@@ -213,20 +223,32 @@
           "next": "Понять, чего я сама хочу от работы, а не чего ждут другие",
           "reason": "увидела, что запрос был про чужие ожидания",
           "insight": "дело не в выборе профессии, а в праве выбирать",
-          "facilitatorComment": "Важный поворот после клетки 9"
+          "facilitatorComment": "Важный поворот после клетки 9",
+          "final": null
         },
         {
           "id": "id-26",
           "eventId": "id-25",
+          "sequence": 14,
           "kind": "final",
           "at": "2026-01-01T10:34:00.000Z",
           "moveNumber": 5,
           "cell": 68,
           "previous": "Понять, чего я сама хочу от работы, а не чего ждут другие",
           "next": "Выбрать одно направление и проверить его за месяц",
-          "reason": "",
-          "insight": "",
-          "facilitatorComment": ""
+          "reason": "поняла, что ищу не «правильную» профессию, а своё решение",
+          "insight": "Мне важнее право выбирать, чем «правильная» профессия.",
+          "facilitatorComment": "Формулировка стала конкретной и проверяемой.",
+          "final": {
+            "validity": "current",
+            "initialIntent": "Понять, куда двигаться в профессии",
+            "lastIntermediateIntent": "Понять, чего я сама хочу от работы, а не чего ждут другие",
+            "answerToInitialQuestion": "Двигаться туда, где я выбираю сама; начать с одного пробного проекта.",
+            "openQuestions": "Как говорить с родителями о своём выборе?",
+            "nextActions": "За месяц пройти пробный проект в выбранном направлении.",
+            "journeyStatus": "COMPLETED",
+            "migrated": false
+          }
         }
       ],
       "notes": [
@@ -483,6 +505,7 @@
         "manualTransitions": 0,
         "manualPositionRecords": 1,
         "cancelledEvents": 1,
+        "cancelledCompletions": 0,
         "ineffectiveEvents": 0,
         "levelDistribution": {
           "1": 2,
@@ -530,8 +553,10 @@
         "participantStatus": "completed",
         "sessionStatus": "ended_early",
         "journeyComplete": true,
-        "sessionDurationMs": 2220000,
-        "activeDurationMs": 1620000,
+        "journeyStatus": "COMPLETED",
+        "journeyEndedBy": "goal",
+        "sessionDurationMs": 2280000,
+        "activeDurationMs": 1680000,
         "pauseDurationMs": 600000,
         "participantActiveMs": 1020000,
         "intermediateIntentCount": 1,
@@ -579,7 +604,7 @@
             "diff": null
           }
         ],
-        "measuredAt": "2026-01-01T10:37:00.000Z"
+        "measuredAt": "2026-01-01T10:38:00.000Z"
       },
       "patterns": {
         "repeatedCells": [],
@@ -608,7 +633,7 @@
             "eventId": "id-22",
             "sequence": 13,
             "cell": 68,
-            "dwellMs": 480000
+            "dwellMs": 540000
           },
           {
             "eventId": "id-16",
@@ -640,7 +665,7 @@
             "from": "Понять, чего я сама хочу от работы, а не чего ждут другие",
             "to": "Выбрать одно направление и проверить его за месяц",
             "at": "2026-01-01T10:34:00.000Z",
-            "reason": ""
+            "reason": "поняла, что ищу не «правильную» профессию, а своё решение"
           }
         ]
       },
@@ -693,7 +718,7 @@
   },
   "facilitatorEdits": [
     {
-      "at": "2026-01-01T10:37:00.000Z",
+      "at": "2026-01-01T10:38:00.000Z",
       "field": "recommendations",
       "text": "Демо: на следующей встрече вернуться к теме страха разочаровать близких."
     }

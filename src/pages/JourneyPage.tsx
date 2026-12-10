@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { boardRules, content, getCard } from '../content';
 import { loadSession, updateNotePermissions, type SessionBundle } from '../db/repo';
 import { visibleTo, type Reader } from '../domain/access';
+import { finalIntentValidity, journeyCompletion } from '../domain/journeyStatus';
 import type { Report, ReportAudience } from '../domain/model';
 import { buildJourneyContext } from '../reports/journeyContext';
 import {
@@ -34,6 +35,7 @@ export function JourneyPage({ sessionId, participantId }: { sessionId: string; p
       <nav className="pager"><a href={`#/sessions/${sessionId}`}>← Сессия «{bundle.session.title || 'без названия'}»</a></nav>
       <h1>{participant.displayName}: путь участника</h1>
       <p className="muted">Сессия: {STATUS_RU[bundle.session.status]} · журнал ред. {bundle.session.revision}</p>
+      <JourneyStatusLine bundle={bundle} participantId={participantId} />
       <div role="tablist" className="tabs" aria-label="Разделы">
         {([['timeline', 'Хронология'], ['stats', 'Статистика'], ['reports', 'Отчёты']] as const).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>
@@ -43,6 +45,14 @@ export function JourneyPage({ sessionId, participantId }: { sessionId: string; p
       {tab === 'stats' && <Stats bundle={bundle} participantId={participantId} />}
       {tab === 'reports' && <Reports bundle={bundle} participantId={participantId} onChange={reload} />}
     </section>
+  );
+}
+
+function JourneyStatusLine({ bundle, participantId }: { bundle: SessionBundle; participantId: string }) {
+  const j = journeyCompletion(bundle.events, participantId, boardRules);
+  return (
+    <p>Путь участника: <strong data-testid="journey-status">{t(`journey.${j.status}` as MessageKey)}</strong>
+      {j.endedBy && <span className="muted small"> ({t(`journey.endedBy.${j.endedBy}` as MessageKey)})</span>}</p>
   );
 }
 
@@ -64,6 +74,7 @@ function Timeline({ bundle, participantId, onChange }: { bundle: SessionBundle; 
   const stepById = new Map(ctx.steps.map((s) => [s.eventId, s]));
   const voidedBy = new Map(bundle.events.filter((e) => e.type === 'void').map((v) => [v.supersedesEventId, v]));
   const intentByEvent = new Map(bundle.intents.map((i) => [i.eventId, i]));
+  const validity = useMemo(() => finalIntentValidity(bundle.intents, bundle.events, participantId, boardRules), [bundle, participantId]);
   const notes = bundle.reflections.filter((r) => r.participantId === participantId && visibleTo(r, reader, ids));
   const items = bundle.events.filter((e) => e.participantId === participantId || e.participantId === null);
 
@@ -87,11 +98,20 @@ function Timeline({ bundle, participantId, onChange }: { bundle: SessionBundle; 
             return null;
           }
           if (e.type === 'void') return null;
+          if (e.type === 'participant_finished') {
+            return (
+              <li key={e.id} className={voidedBy.has(e.id) ? 'tl-life voided' : 'tl-life'} data-testid="timeline-finish">
+                #{e.sequence} · {fmtTime(e.timestampUTC)} · <strong>Досрочное завершение пути участника</strong>{e.comment ? ` · причина: ${e.comment}` : ''}
+                {voidedBy.has(e.id) && <span className="tag">завершение отменено (запись сохранена)</span>}
+              </li>
+            );
+          }
           const intent = intentByEvent.get(e.id);
           if (intent) {
             return (
               <li key={e.id} className="tl-intent">
-                #{e.sequence} · {fmtTime(e.timestampUTC)} · <strong>{intent.kind === 'final' ? 'Финальный запрос' : 'Уточнение запроса'}</strong>{' '}
+                #{e.sequence} · {fmtTime(e.timestampUTC)} · <strong>{intent.kind === 'final' ? 'Final Intent — финальный запрос' : 'Intermediate Intent — уточнение запроса'}</strong>{' '}
+                {intent.kind === 'final' && <span className="tag">{t(`finalValidity.${validity.get(intent.id) ?? 'not_actual'}` as MessageKey)}</span>}{' '}
                 (ход {intent.moveNumber}{intent.currentCell ? `, клетка ${intent.currentCell}` : ''}): «{intent.newIntent}»
                 <div className="muted small">было: «{intent.previousIntent}»{intent.reason ? ` · причина: ${intent.reason}` : ''}{intent.insight ? ` · осознание: ${intent.insight}` : ''}</div>
                 {viewer === 'facilitator' && intent.facilitatorComment && <div className="small">Проводник: {intent.facilitatorComment}</div>}
@@ -256,7 +276,7 @@ function Reports({ bundle, participantId, onChange }: { bundle: SessionBundle; p
                 <label className="check">
                   <input type="radio" name="report" checked={r.id === selected} onChange={() => setSelected(r.id)} />
                   {t('report.version', { n: r.versionNumber })} · {t(`report.status.${r.status}`)} · {fmtTime(r.createdAt)} · журнал ред. {r.sessionRevision}
-                  {r.completeness === 'interim' && <span className="tag">промежуточный</span>}
+                  <span className="tag">{t(`report.tag.${r.completeness}`)}</span>
                   {isStale(r, bundle, deps) && <span className="tag warn-tag">устарел</span>}
                 </label>
               </li>

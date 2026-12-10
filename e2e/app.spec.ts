@@ -154,7 +154,7 @@ test('stage C: intent evolution, timeline, statistics, report versions, PDF offl
   await page.getByRole('link', { name: /Хронология, статистика и отчёты/ }).click();
   await expect(page.getByRole('heading', { name: /Анна: путь участника/ })).toBeVisible();
   await expect(page.getByTestId('timeline-move')).toHaveCount(2);
-  await expect(page.getByTestId('timeline')).toContainText('Уточнение запроса');
+  await expect(page.getByTestId('timeline')).toContainText('Intermediate Intent');
   await page.getByTestId('timeline-move').last().getByRole('link', { name: /^10 / }).click();
   await expect(page).toHaveURL(/#\/cards\/10$/);
   await page.goBack();
@@ -189,4 +189,41 @@ test('stage C: intent evolution, timeline, statistics, report versions, PDF offl
   const head = fs.readFileSync(path).subarray(0, 5).toString();
   expect(head).toBe('%PDF-');
   await context.setOffline(false);
+});
+
+test('intent evolution: final intent only after individual completion; cancel completion', async ({ page }) => {
+  page.on('dialog', (d) => (d.type() === 'prompt' ? d.accept('нужно уйти') : d.accept()));
+  await createGroupSession(page);
+  await page.getByRole('button', { name: 'Начать сессию' }).click();
+  await roll(page, 6);
+  await page.getByText('Финальный запрос и итоги').click();
+  await expect(page.getByText(/Финальный запрос доступен после завершения пути/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Записать финальный запрос' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Завершить путь участника досрочно' }).click();
+  await expect(page.getByTestId('journey-status')).toHaveText('не завершён (закончен до 68)');
+  await expect(page.getByRole('button', { name: 'Подтвердить ход' })).toHaveCount(0);
+
+  const form = page.locator('details.final .intent-form');
+  await form.getByLabel('Финальная формулировка запроса').fill('Сделать один шаг');
+  await form.getByLabel('Нерешённые вопросы').fill('С чего начать?');
+  await form.getByLabel('Участник подтвердил эту формулировку').check();
+  await form.getByRole('button', { name: 'Записать финальный запрос' }).click();
+  await expect(page.getByTestId('final-intent')).toHaveText('Сделать один шаг');
+
+  // Boris plays on independently
+  await page.getByRole('tab', { name: 'Борис' }).click();
+  await expect(page.getByTestId('journey-status')).toHaveText('идёт');
+  await roll(page, 6);
+
+  // Cancel Anna's completion: game resumes, the final intent becomes not actual
+  await page.getByRole('tab', { name: 'Анна' }).click();
+  await page.getByRole('button', { name: 'Отменить завершение пути' }).click();
+  await expect(page.getByTestId('journey-status')).toHaveText('идёт');
+  await page.locator('details.final').evaluate((d) => { (d as HTMLDetailsElement).open = true; });
+  await expect(page.getByTestId('final-intent')).toHaveText('не записан');
+  await page.locator('details.final summary', { hasText: 'Все версии' }).click();
+  await expect(page.getByTestId('final-versions')).toContainText('неактуальна');
+  await roll(page, 3);
+  await expect(page.getByTestId('player-position')).toContainText('9');
 });

@@ -4,7 +4,9 @@ import {
   ExportFile,
   EXPORT_FORMAT,
   EXPORT_FORMAT_VERSION,
+  FinalIntentRecord,
   GameEvent,
+  IntermediateIntentRecord,
   IntentRecord,
   NotePermissions,
   Participant,
@@ -20,7 +22,7 @@ import {
   type Report,
 } from '../domain/model';
 import type { TopicKey } from '../content/schema';
-import { migrateExportV1toV2 } from './migrations';
+import { migrateExportV1toV2, migrateExportV2toV3 } from './migrations';
 import {
   JournalError,
   overrideFinalCell,
@@ -31,10 +33,11 @@ import {
   type ParticipantState,
 } from '../domain/journal';
 import type { LeelaDB } from './db';
+import { finalIntentValidity, journeyCompletion } from '../domain/journeyStatus';
 import { activeMsBetween } from './time';
 import type { z } from 'zod';
 
-export const APP_VERSION = '0.3.0';
+export const APP_VERSION = '0.4.0';
 export const LOCAL_FACILITATOR_ID = 'local-facilitator';
 
 export interface RepoContext {
@@ -265,6 +268,7 @@ export function recordRoll(
   return append(ctx, sessionId, { type: 'roll', participantId, comment: opts.comment }, (s, events) => {
     requireActive(s);
     requireParticipant(s, participantId);
+    requireJourneyOpen(ctx, events, participantId);
     try {
       let proposal = proposeRoll(replay(events, participantId, ctx.rules), dice, ctx.rules);
       let manualOverride = false;
@@ -284,6 +288,7 @@ export function recordCell(ctx: RepoContext, sessionId: string, participantId: s
   return append(ctx, sessionId, { type: 'cell_recorded', participantId, comment, manualOverride: true }, (s, events) => {
     requireActive(s);
     requireParticipant(s, participantId);
+    requireJourneyOpen(ctx, events, participantId);
     try {
       return { proposal: proposeCellRecord(replay(events, participantId, ctx.rules), cell, ctx.rules) };
     } catch (e) {
@@ -293,17 +298,43 @@ export function recordCell(ctx: RepoContext, sessionId: string, participantId: s
   });
 }
 
-/** Cancels a move by a compensating event. The original stays in the journal. */
+const requireJourneyOpen = (ctx: RepoContext, events: GameEvent[], participantId: string) => {
+  const j = journeyCompletion(events, participantId, ctx.rules);
+  if (j.endedBy === 'participant_finished') throw new RepoError('Путь участника завершён досрочно: новые ходы невозможны (завершение можно отменить)');
+};
+
+/**
+ * Cancels a move, or an individual early completion, by a compensating event.
+ * The original stays in the journal; state, statistics, final-intent validity and
+ * report staleness are recomputed from the journal.
+ */
 export function voidEvent(ctx: RepoContext, sessionId: string, eventId: string, comment = '') {
   return append(ctx, sessionId, {
     type: 'void', participantId: null, supersedesEventId: eventId, comment, manualOverride: true,
   }, (s, events) => {
-    requireActive(s);
     const target = events.find((e) => e.id === eventId);
     if (!target) throw new RepoError('Событие не найдено');
-    if (target.type !== 'roll' && target.type !== 'cell_recorded') throw new RepoError('Отменять можно только ходы');
+    if (target.type === 'participant_finished') {
+      if (s.status !== 'active' && s.status !== 'paused') throw new RepoError('Сессия закрыта: отменить завершение пути нельзя');
+    } else {
+      requireActive(s);
+      if (target.type !== 'roll' && target.type !== 'cell_recorded') throw new RepoError('Отменять можно только ходы и досрочное завершение пути');
+    }
     if (events.some((e) => e.type === 'void' && e.supersedesEventId === eventId)) throw new RepoError('Событие уже отменено');
     return { participantId: target.participantId };
+  });
+}
+
+/**
+ * The participant ends their own journey before reaching 68 (individual, group-safe).
+ * Other participants continue. Allowed while the session is active or paused.
+ */
+export function finishParticipantJourney(ctx: RepoContext, sessionId: string, participantId: string, reason = '') {
+  return append(ctx, sessionId, { type: 'participant_finished', participantId, comment: reason }, (s, events) => {
+    requireParticipant(s, participantId);
+    if (s.status !== 'active' && s.status !== 'paused') throw new RepoError('Сессия не идёт');
+    const j = journeyCompletion(events, participantId, ctx.rules);
+    if (j.ended) throw new RepoError('Путь участника уже завершён');
   });
 }
 
@@ -311,12 +342,14 @@ export function voidEvent(ctx: RepoContext, sessionId: string, eventId: string, 
 // Participants, self-assessment, intents, discussion themes
 // ---------------------------------------------------------------------------
 
+/**
+ * Final intent, main insight, answer, open questions and next actions live only in
+ * the Final Intent record (single source); the legacy participant fields are read-only.
+ */
 export type ParticipantUpdate = Partial<Pick<Participant,
-  'finalRatings' | 'answerStatus' | 'insights' | 'intendedAction' | 'consentAI' | 'consentSharing' | 'allowReportExport'>>;
+  'finalRatings' | 'consentAI' | 'consentSharing' | 'allowReportExport'>>;
 
-const UPDATABLE_FIELDS = new Set<string>([
-  'finalRatings', 'answerStatus', 'insights', 'intendedAction', 'consentAI', 'consentSharing', 'allowReportExport',
-]);
+const UPDATABLE_FIELDS = new Set<string>(['finalRatings', 'consentAI', 'consentSharing', 'allowReportExport']);
 
 async function bumpRevision(ctx: RepoContext, sessionId: string) {
   await ctx.db.sessions.where('id').equals(sessionId).modify((s) => { s.revision += 1; });
@@ -362,16 +395,23 @@ export interface IntentInput {
   confirmedByParticipant: boolean;
 }
 
-async function currentIntentOf(ctx: RepoContext, p: Participant): Promise<string> {
-  const records = await ctx.db.intents.where('participantId').equals(p.id).toArray();
-  if (!records.length) return p.initialIntent;
-  const events = await ctx.db.events.bulkGet(records.map((r) => r.eventId));
-  const seq = new Map(events.filter(Boolean).map((e) => [e!.id, e!.sequence]));
-  records.sort((a, b) => seq.get(a.eventId)! - seq.get(b.eventId)!);
-  return records[records.length - 1].newIntent;
+export interface FinalIntentInput extends IntentInput {
+  answerToInitialQuestion?: string;
+  openQuestions?: string;
+  nextActions?: string;
 }
 
-async function recordIntent(ctx: RepoContext, sessionId: string, participantId: string, kind: 'intermediate' | 'final', input: IntentInput) {
+/** Latest valid wording: intermediates and final versions that are still actual; else the initial intent. */
+function currentWording(p: Participant, intents: IntentRecord[], events: GameEvent[], rules: BoardRules): string {
+  const seq = new Map(events.map((e) => [e.id, e.sequence]));
+  const validity = finalIntentValidity(intents, events, p.id, rules);
+  const usable = intents
+    .filter((i) => i.participantId === p.id && (i.kind === 'intermediate' || validity.get(i.id) !== 'not_actual'))
+    .sort((a, b) => (seq.get(a.eventId) ?? 0) - (seq.get(b.eventId) ?? 0));
+  return usable.length ? usable[usable.length - 1].newIntent : p.initialIntent;
+}
+
+async function recordIntent(ctx: RepoContext, sessionId: string, participantId: string, kind: 'intermediate' | 'final', input: FinalIntentInput) {
   if (!input.confirmedByParticipant) throw new RepoError('Формулировку должен подтвердить участник');
   if (!input.newIntent.trim()) throw new RepoError('Введите формулировку запроса');
   return append(ctx, sessionId, {
@@ -379,36 +419,61 @@ async function recordIntent(ctx: RepoContext, sessionId: string, participantId: 
   }, (s, events) => {
     requireParticipant(s, participantId);
     if (s.status === 'draft') throw new RepoError('Сессия ещё не начата');
-    if (kind === 'intermediate' && s.status !== 'active' && s.status !== 'paused') {
-      throw new RepoError('Промежуточный запрос записывается во время игры');
+    const j = journeyCompletion(events, participantId, ctx.rules);
+    if (kind === 'intermediate' && j.ended) {
+      throw new RepoError('Путь участника завершён: промежуточные уточнения записываются только во время игры');
     }
-    const state = replay(events, participantId, ctx.rules);
+    if (kind === 'final' && !j.ended) {
+      throw new RepoError(j.status === 'PAUSED'
+        ? 'Пауза не является завершением: во время паузы доступны только промежуточные уточнения'
+        : 'Финальный запрос доступен после завершения пути участника (68 после входа, досрочное завершение или окончание сессии)');
+    }
     return {
       after: async (ev: GameEvent, at: string) => {
         const p = (await ctx.db.participants.get(participantId))!;
-        const previousIntent = await currentIntentOf(ctx, p);
-        await ctx.db.intents.add(IntentRecord.parse({
-          id: newId(ctx), sessionId, participantId, kind, eventId: ev.id, createdAt: at,
-          moveNumber: state.route.length, currentCell: state.position,
+        const intents = await ctx.db.intents.where('participantId').equals(participantId).toArray();
+        const allEvents = [...events, ev];
+        const seq = new Map(allEvents.map((e) => [e.id, e.sequence]));
+        const previousIntent = currentWording(p, intents, allEvents, ctx.rules);
+        const base = {
+          id: newId(ctx), sessionId, participantId, eventId: ev.id, createdAt: at,
+          moveNumber: j.state.route.length, currentCell: j.state.position,
           previousIntent, newIntent: input.newIntent.trim(),
-          reason: input.reason ?? '', insight: input.insight ?? '', facilitatorComment: input.facilitatorComment ?? '',
-          confirmedByParticipant: true,
-        }));
-        if (kind === 'final') {
-          await ctx.db.participants.put(Participant.parse({ ...p, finalIntent: input.newIntent.trim(), answerStatus: 'answered' }));
+          reason: input.reason?.trim() ?? '', insight: input.insight?.trim() ?? '',
+          facilitatorComment: input.facilitatorComment?.trim() ?? '',
+          confirmedByParticipant: true as const,
+        };
+        if (kind === 'intermediate') {
+          await ctx.db.intents.add(IntermediateIntentRecord.parse({ ...base, kind }));
+          return;
         }
+        const inter = intents.filter((i) => i.kind === 'intermediate')
+          .sort((a, b) => (seq.get(a.eventId) ?? 0) - (seq.get(b.eventId) ?? 0));
+        await ctx.db.intents.add(FinalIntentRecord.parse({
+          ...base, kind,
+          initialIntent: p.initialIntent,
+          lastIntermediateIntent: inter.length ? inter[inter.length - 1].newIntent : null,
+          answerToInitialQuestion: input.answerToInitialQuestion?.trim() ?? '',
+          openQuestions: input.openQuestions?.trim() ?? '',
+          nextActions: input.nextActions?.trim() ?? '',
+          journeyStatus: j.status as 'COMPLETED' | 'INCOMPLETE',
+          migratedFrom: null,
+        }));
       },
     };
   });
 }
 
-/** Intermediate intent during the game (unlimited, append-only; initial intent never changes). */
+/** Intermediate intent while the participant's journey is in progress or paused (voluntary, unlimited). */
 export function addIntermediateIntent(ctx: RepoContext, sessionId: string, participantId: string, input: IntentInput) {
   return recordIntent(ctx, sessionId, participantId, 'intermediate', input);
 }
 
-/** Final intent; a new version each time, all kept. */
-export function setFinalIntent(ctx: RepoContext, sessionId: string, participantId: string, input: IntentInput) {
+/**
+ * Final intent (voluntary) once the participant's own journey has ended. Each call
+ * adds a new version; earlier versions are kept (validity is derived on read).
+ */
+export function setFinalIntent(ctx: RepoContext, sessionId: string, participantId: string, input: FinalIntentInput) {
   return recordIntent(ctx, sessionId, participantId, 'final', input);
 }
 
@@ -524,9 +589,12 @@ export async function importData(ctx: RepoContext, raw: unknown): Promise<Import
   const header = raw as { format?: unknown; formatVersion?: unknown };
   if (header.format !== EXPORT_FORMAT) throw new RepoError('Неизвестный формат файла');
   let warnings: string[] = [];
-  if (header.formatVersion === 1) {
+  if (header.formatVersion === 1 || header.formatVersion === 2) {
     try {
-      ({ file: raw, warnings } = migrateExportV1toV2(raw));
+      if (header.formatVersion === 1) ({ file: raw, warnings } = migrateExportV1toV2(raw));
+      const r = migrateExportV2toV3(raw);
+      raw = r.file;
+      warnings = [...warnings, ...r.warnings];
     } catch (e) {
       const issue = (e as { issues?: { path: PropertyKey[]; message: string }[] }).issues?.[0];
       throw new RepoError(`Файл не прошёл проверку схемы: ${issue ? `${issue.path.join('.')} — ${issue.message}` : (e as Error).message}`);

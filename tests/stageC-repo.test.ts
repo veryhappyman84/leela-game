@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import Dexie from 'dexie';
 import { openDb } from '../src/db/db';
 import {
-  addIntermediateIntent, addReflection, createSession, exportData, importData, loadSession, recordRoll,
+  addIntermediateIntent, addReflection, createSession, endSession, exportData, importData, loadSession, recordRoll,
   setDiscussionTopics, setFinalIntent, setInitialAssessment, startSession, updateNotePermissions,
 } from '../src/db/repo';
 import { emptyAssessment } from '../src/domain/model';
@@ -28,6 +28,7 @@ describe('intent evolution', () => {
     await addIntermediateIntent(ctx, session.id, p.id, { newIntent: 'Уточнённый запрос', reason: 'увидел страх', insight: 'дело не в работе', facilitatorComment: 'важный поворот', confirmedByParticipant: true });
     await recordRoll(ctx, session.id, p.id, 2);
     await addIntermediateIntent(ctx, session.id, p.id, { newIntent: 'Второе уточнение', confirmedByParticipant: true });
+    await endSession(ctx, session.id);
     await setFinalIntent(ctx, session.id, p.id, { newIntent: 'Итоговый запрос', confirmedByParticipant: true });
     const b = (await loadSession(ctx, session.id))!;
     expect(b.intents.map((i) => [i.kind, i.moveNumber, i.currentCell, i.previousIntent, i.newIntent])).toEqual([
@@ -36,7 +37,7 @@ describe('intent evolution', () => {
       ['final', 3, 11, 'Второе уточнение', 'Итоговый запрос'],
     ]);
     expect(b.participants[0].initialIntent).toBe('Исходный запрос');
-    expect(b.participants[0].finalIntent).toBe('Итоговый запрос');
+    expect(b.participants[0].finalIntent).toBeNull();
     expect(b.events.filter((e) => e.type === 'intent_updated')).toHaveLength(2);
   });
 });

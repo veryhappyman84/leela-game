@@ -2,7 +2,7 @@ import Dexie, { type EntityTable } from 'dexie';
 import type {
   DiscussionRecord, GameEvent, IntentRecord, Participant, Reflection, Report, Session,
 } from '../domain/model';
-import { participantV1toV2, reflectionV1toV2 } from './migrations';
+import { migrateDataV2toV3, participantV1toV2, reflectionV1toV2 } from './migrations';
 
 export interface MetaRow {
   key: string;
@@ -55,5 +55,18 @@ export function openDb(name = DB_NAME): LeelaDB {
       if (old.length) await tx.table('meta').put({ key: 'archivedReportsV1', value: old });
       await tx.table('reports').clear();
     });
+  // v3 (Intent Evolution): extended final intent, single source for insight / next actions,
+  // report completeness by journey status. No index changes.
+  db.version(3).upgrade(async (tx) => {
+    const [sessions, participants, events, intents, reports] = await Promise.all([
+      tx.table('sessions').toArray(), tx.table('participants').toArray(), tx.table('events').toArray(),
+      tx.table('intents').toArray(), tx.table('reports').toArray(),
+    ]);
+    const d = migrateDataV2toV3({ sessions, participants, events, intents, reports });
+    await tx.table('participants').bulkPut(d.participants);
+    await tx.table('intents').bulkPut(d.intents);
+    await tx.table('reports').bulkPut(d.reports);
+    if (d.notes.length) await tx.table('meta').put({ key: 'migrationV3Notes', value: d.notes });
+  });
   return db;
 }

@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import type { GameEvent, Participant, Reflection } from '../domain/model';
+import type { FinalIntentRecord, GameEvent, Participant, Reflection } from '../domain/model';
 import {
-  addIntermediateIntent, addReflection, participantState, previewRoll, recordCell, recordRoll, setDiscussionTopics,
-  setFinalIntent, setInitialAssessment, updateParticipant, voidEvent, type SessionBundle,
+  addIntermediateIntent, addReflection, finishParticipantJourney, participantState, previewRoll, recordCell, recordRoll,
+  setDiscussionTopics, setFinalIntent, setInitialAssessment, updateParticipant, voidEvent, type SessionBundle,
 } from '../db/repo';
+import { finalIntentValidity, journeyCompletion, type JourneyCompletion } from '../domain/journeyStatus';
 import { boardRules, getCard } from '../content';
 import { TOPIC_KEYS, type TopicKey } from '../content/schema';
 import type { MoveProposal } from '../domain/journal';
@@ -31,7 +32,9 @@ export function ParticipantPanel({ bundle, participant: p, onChange }: Props) {
   const active = session.status === 'active';
   const playing = active || session.status === 'paused';
   const started = session.status !== 'draft';
-  const canMove = active && state.status !== 'completed';
+  const completion = useMemo(() => journeyCompletion(events, p.id, boardRules), [events, p.id]);
+  const validity = useMemo(() => finalIntentValidity(intents, events, p.id, boardRules), [intents, events, p.id]);
+  const canMove = active && !completion.ended;
   const [error, setError] = useState<string | null>(null);
 
   const [dice, setDice] = useState<number | null>(null);
@@ -79,7 +82,9 @@ export function ParticipantPanel({ bundle, participant: p, onChange }: Props) {
   const latestTopics = new Map<string, TopicKey[]>();
   for (const d of discussions.filter((x) => x.participantId === p.id)) latestTopics.set(d.eventId, d.topics);
   const myIntents = intents.filter((i) => i.participantId === p.id);
-  const currentIntent = myIntents.length ? myIntents[myIntents.length - 1].newIntent : p.initialIntent;
+  const usable = myIntents.filter((i) => i.kind === 'intermediate' || validity.get(i.id) !== 'not_actual');
+  const currentIntent = usable.length ? usable[usable.length - 1].newIntent : p.initialIntent;
+  const finishEvent = completion.finishEventId ? events.find((e) => e.id === completion.finishEventId) : undefined;
 
   return (
     <div className="participant" data-testid="participant-panel">
@@ -92,7 +97,22 @@ export function ParticipantPanel({ bundle, participant: p, onChange }: Props) {
           Статус: <strong data-testid="player-status">{PLAYER_STATUS_RU[state.status]}</strong> · Позиция:{' '}
           <strong data-testid="player-position">{state.position === null ? 'до входа' : cellName(state.position)}</strong>
         </p>
+        <p>Путь участника: <strong data-testid="journey-status">{t(`journey.${completion.status}` as MessageKey)}</strong>
+          {completion.endedBy && <span className="muted small"> ({t(`journey.endedBy.${completion.endedBy}` as MessageKey)})</span>}</p>
         <a className="button" href={`#/sessions/${session.id}/p/${p.id}`}>Хронология, статистика и отчёты →</a>
+        {playing && !completion.ended && (
+          <button type="button" onClick={() => {
+            const reason = window.prompt('Завершить путь участника досрочно? Остальные участники продолжат игру. Причина (необязательно):', '');
+            if (reason !== null) void run(() => finishParticipantJourney(repoCtx, session.id, p.id, reason));
+          }}>Завершить путь участника досрочно</button>
+        )}
+        {playing && finishEvent && (
+          <button type="button" onClick={() => {
+            if (window.confirm('Отменить ошибочное завершение пути? Запись о завершении останется в журнале; финальный запрос станет неактуальным.')) {
+              void run(() => voidEvent(repoCtx, session.id, finishEvent.id, 'завершение отменено проводником'));
+            }
+          }}>Отменить завершение пути</button>
+        )}
       </div>
       {error && <p role="alert" className="error">{error}</p>}
 
@@ -163,7 +183,7 @@ export function ParticipantPanel({ bundle, participant: p, onChange }: Props) {
       )}
       {state.status === 'completed' && <p className="ok">Участник дошёл до {boardRules.goal}. Новые ходы невозможны.</p>}
 
-      {playing && (
+      {playing && !completion.ended && (
         <details className="intent-box">
           <summary>Уточнить запрос ({myIntents.filter((i) => i.kind === 'intermediate').length})</summary>
           <p className="muted small">Исходный запрос не меняется; каждое уточнение сохраняется отдельно и требует подтверждения участника.</p>
@@ -201,7 +221,8 @@ export function ParticipantPanel({ bundle, participant: p, onChange }: Props) {
         </ol>
       )}
 
-      {started && <FinalSection participant={p} sessionId={session.id} run={run} />}
+      {started && <FinalSection participant={p} sessionId={session.id} run={run} completion={completion} validity={validity}
+        finals={myIntents.filter((i): i is FinalIntentRecord => i.kind === 'final')} />}
     </div>
   );
 }
@@ -266,29 +287,49 @@ function JournalRow({ e, voided, ineffective, canVoid, canEdit, onVoid, notes, o
   );
 }
 
-function FinalSection({ participant: p, sessionId, run }: {
+function FinalSection({ participant: p, sessionId, run, completion, finals, validity }: {
   participant: Participant; sessionId: string; run: (a: () => Promise<unknown>) => Promise<boolean>;
+  completion: JourneyCompletion; finals: FinalIntentRecord[]; validity: Map<string, string>;
 }) {
-  const [insights, setInsights] = useState(p.insights);
-  const [intendedAction, setIntendedAction] = useState(p.intendedAction);
-  const [saved, setSaved] = useState(false);
+  const current = finals.find((f) => validity.get(f.id) === 'current');
+  const legacy = p.finalIntent || p.insights || p.intendedAction;
   return (
     <details className="final">
       <summary>Финальный запрос и итоги</summary>
-      <p><strong>Финальный запрос:</strong> <span data-testid="final-intent">{p.finalIntent ?? 'не записан'}</span></p>
-      <IntentForm kind="final" onSave={(v) => run(() => setFinalIntent(repoCtx, sessionId, p.id, v))} />
-      <label>
-        Осознания (словами игрока)
-        <textarea rows={3} value={insights} onChange={(e) => { setInsights(e.target.value); setSaved(false); }} />
-      </label>
-      <label>
-        Намеченное действие
-        <textarea rows={2} value={intendedAction} onChange={(e) => { setIntendedAction(e.target.value); setSaved(false); }} />
-      </label>
-      <button type="button" onClick={async () => setSaved(await run(() => updateParticipant(repoCtx, p.id, { insights, intendedAction })))}>
-        Сохранить итоги
-      </button>
-      {saved && <span className="ok" role="status"> Сохранено</span>}
+      <p><strong>Финальный запрос:</strong> <span data-testid="final-intent">{current?.newIntent ?? 'не записан'}</span></p>
+      {current && (
+        <ul className="small">
+          {current.insight && <li>Главное осознание: {current.insight}</li>}
+          {current.answerToInitialQuestion && <li>Ответ на исходный вопрос: {current.answerToInitialQuestion}</li>}
+          {current.openQuestions && <li>Нерешённые вопросы: {current.openQuestions}</li>}
+          {current.nextActions && <li>Дальнейшие действия: {current.nextActions}</li>}
+        </ul>
+      )}
+      {finals.length > 0 && (
+        <details>
+          <summary>Все версии финального запроса ({finals.length})</summary>
+          <ol className="small" data-testid="final-versions">
+            {finals.map((f) => (
+              <li key={f.id}>{fmtTime(f.createdAt)} · «{f.newIntent}» · <span className="tag">{t(`finalValidity.${validity.get(f.id) ?? 'not_actual'}` as MessageKey)}</span></li>
+            ))}
+          </ol>
+        </details>
+      )}
+      {completion.ended ? (
+        <IntentForm kind="final" onSave={(v) => run(() => setFinalIntent(repoCtx, sessionId, p.id, v))} />
+      ) : (
+        <p className="muted small">Финальный запрос доступен после завершения пути участника: 68 после входа, досрочное завершение или окончание сессии. Пауза не является завершением. Записывать его необязательно.</p>
+      )}
+      {legacy && (
+        <div className="muted small" data-testid="legacy-final">
+          <p>Данные прежней версии (только чтение, не подтверждены как финальный запрос):</p>
+          <ul>
+            {p.finalIntent && <li>Финальный запрос: {p.finalIntent}</li>}
+            {p.insights && <li>Осознания: {p.insights}</li>}
+            {p.intendedAction && <li>Намеченное действие: {p.intendedAction}</li>}
+          </ul>
+        </div>
+      )}
       <AssessmentEditor label="Самооценка после игры" value={p.finalRatings}
         onSave={(v) => run(() => updateParticipant(repoCtx, p.id, { finalRatings: v }))} />
       <fieldset>

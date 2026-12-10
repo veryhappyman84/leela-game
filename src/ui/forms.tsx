@@ -93,20 +93,35 @@ export function VisibilitySelect({ value, onChange }: { value: Reflection['visib
   );
 }
 
+export interface IntentFormValue {
+  newIntent: string; reason: string; insight: string; facilitatorComment: string;
+  answerToInitialQuestion: string; openQuestions: string; nextActions: string;
+  confirmedByParticipant: boolean;
+}
+const emptyIntent = (): IntentFormValue => ({
+  newIntent: '', reason: '', insight: '', facilitatorComment: '',
+  answerToInitialQuestion: '', openQuestions: '', nextActions: '', confirmedByParticipant: false,
+});
+
 export function IntentForm({ kind, onSave }: {
   kind: 'intermediate' | 'final';
-  onSave: (v: { newIntent: string; reason: string; insight: string; facilitatorComment: string; confirmedByParticipant: boolean }) => Promise<boolean>;
+  onSave: (v: IntentFormValue) => Promise<boolean>;
 }) {
-  const [v, setV] = useState({ newIntent: '', reason: '', insight: '', facilitatorComment: '', confirmedByParticipant: false });
-  const set = (patch: Partial<typeof v>) => setV({ ...v, ...patch });
-  const title = kind === 'final' ? 'Финальная формулировка запроса' : 'Новая формулировка запроса';
+  const [v, setV] = useState(emptyIntent);
+  const set = (patch: Partial<IntentFormValue>) => setV({ ...v, ...patch });
+  const final = kind === 'final';
+  const title = final ? 'Финальная формулировка запроса' : 'Новая формулировка запроса';
   return (
     <div className="intent-form">
       <label>{title}<textarea rows={2} value={v.newIntent} onChange={(e) => set({ newIntent: e.target.value })} aria-label={title} /></label>
-      {kind === 'intermediate' && (
+      <p className="muted small">Все поля, кроме формулировки, необязательны. Записывайте только то, что сказал участник.</p>
+      <label>Причина изменения (если участник назвал)<input value={v.reason} onChange={(e) => set({ reason: e.target.value })} /></label>
+      <label>{final ? 'Главное осознание участника' : 'Осознание участника'}<input value={v.insight} onChange={(e) => set({ insight: e.target.value })} /></label>
+      {final && (
         <>
-          <label>Причина изменения (если участник назвал)<input value={v.reason} onChange={(e) => set({ reason: e.target.value })} /></label>
-          <label>Осознание участника<input value={v.insight} onChange={(e) => set({ insight: e.target.value })} /></label>
+          <label>Ответ на первоначальный вопрос (если сформулирован)<textarea rows={2} value={v.answerToInitialQuestion} onChange={(e) => set({ answerToInitialQuestion: e.target.value })} /></label>
+          <label>Нерешённые вопросы<textarea rows={2} value={v.openQuestions} onChange={(e) => set({ openQuestions: e.target.value })} /></label>
+          <label>Намеченные дальнейшие действия<textarea rows={2} value={v.nextActions} onChange={(e) => set({ nextActions: e.target.value })} /></label>
         </>
       )}
       <label>Комментарий проводника (только в отчёте проводника)<input value={v.facilitatorComment} onChange={(e) => set({ facilitatorComment: e.target.value })} /></label>
@@ -115,8 +130,8 @@ export function IntentForm({ kind, onSave }: {
         Участник подтвердил эту формулировку
       </label>
       <button type="button" disabled={!v.newIntent.trim() || !v.confirmedByParticipant}
-        onClick={async () => { if (await onSave(v)) setV({ newIntent: '', reason: '', insight: '', facilitatorComment: '', confirmedByParticipant: false }); }}>
-        {kind === 'final' ? 'Записать финальный запрос' : 'Записать уточнение запроса'}
+        onClick={async () => { if (await onSave(v)) setV(emptyIntent()); }}>
+        {final ? 'Записать финальный запрос' : 'Записать уточнение запроса'}
       </button>
     </div>
   );

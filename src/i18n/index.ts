@@ -1,14 +1,15 @@
 import { ru, type Messages } from './ru';
+import { en } from './en';
 
 /**
- * Localization architecture. Russian is the only shipped locale; English is
- * added later by creating `en.ts` typed as `Messages` (the compiler then
- * enforces that every key exists) and registering it below.
+ * Localization architecture. Russian is the interface language; English (`en.ts`,
+ * typed as `Messages`, so the compiler enforces every key) is prepared but not
+ * yet switched on in the UI. Report body labels not yet moved to keys stay Russian.
  */
-export type Locale = 'ru';
+export type Locale = 'ru' | 'en';
 export type MessageKey = keyof Messages;
 
-const DICTIONARIES: Record<Locale, Messages> = { ru };
+const DICTIONARIES: Record<Locale, Messages> = { ru, en };
 export const DEFAULT_LOCALE: Locale = 'ru';
 export const SUPPORTED_LOCALES = Object.keys(DICTIONARIES) as Locale[];
 
@@ -19,7 +20,7 @@ export function t(key: MessageKey, params?: Record<string, string | number>, loc
 
 /** Locale-aware formatting helpers. */
 export function formatDateTime(iso: string, locale: Locale = DEFAULT_LOCALE): string {
-  return new Date(iso).toLocaleString(locale === 'ru' ? 'ru-RU' : locale, { dateStyle: 'short', timeStyle: 'short', timeZone: 'UTC' }) + ' UTC';
+  return new Date(iso).toLocaleString(locale === 'ru' ? 'ru-RU' : 'en-GB', { dateStyle: 'short', timeStyle: 'short', timeZone: 'UTC' }) + ' UTC';
 }
 
 export function formatDurationMs(ms: number | null): string {

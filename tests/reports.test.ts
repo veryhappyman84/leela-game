@@ -32,7 +32,8 @@ describe('journey context + statistics from a real journal', () => {
     });
     expect(c.steps.map((s) => s.gameplayCells)).toEqual([[], [6], [9], [50], [54, 68]]);
     expect(c.cancelled).toHaveLength(1);
-    expect(c.completeness).toBe('complete');
+    expect(c.completeness).toBe('completed');
+    expect(c.journeyStatus).toBe('COMPLETED');
     expect(c.stats.pauseDurationMs).toBe(10 * 60_000);
     expect(c.intents.map((i) => i.kind)).toEqual(['intermediate', 'final']);
     expect(c.stats.selfAssessment.find((a) => a.key === 'intentClarity')).toMatchObject({ before: 3, after: 7, diff: 4 });
@@ -89,7 +90,7 @@ describe('report versioning', () => {
   it('creates immutable versions, appends edits, finalizes, detects staleness and regenerates', async () => {
     const { ctx, sessionId, anna } = await demo();
     const v1 = await generateReport(ctx, deps, sessionId, anna.id, 'facilitator');
-    expect(v1).toMatchObject({ versionNumber: 1, status: 'draft', completeness: 'complete', generator: 'local-deterministic', model: 'none' });
+    expect(v1).toMatchObject({ versionNumber: 1, status: 'draft', completeness: 'completed', generator: 'local-deterministic', model: 'none' });
     const b = (await loadSession(ctx, sessionId))!;
     expect(isStale(v1, b, deps)).toBe(false);
 
@@ -116,11 +117,11 @@ describe('report versioning', () => {
     expect(isStale(p1, (await loadSession(ctx, sessionId))!, deps)).toBe(false);
   });
 
-  it('marks reports of unfinished journeys as interim', async () => {
+  it('marks an early-finished journey as Incomplete Journey', async () => {
     const { ctx, sessionId, boris } = await demo();
     const r = await generateReport(ctx, deps, sessionId, boris.id, 'participant');
-    expect(r.completeness).toBe('interim');
-    expect(text(buildReportDocument(r, { format: 'short', target: 'screen' }))).toContain('Промежуточный отчёт');
+    expect(r.completeness).toBe('incomplete');
+    expect(text(buildReportDocument(r, { format: 'short', target: 'screen' }))).toContain('Incomplete Journey Report');
   });
 
   it('labels reports as deterministic summaries, not AI', async () => {
@@ -128,7 +129,7 @@ describe('report versioning', () => {
     const r = await generateReport(ctx, deps, sessionId, anna.id, 'participant');
     const doc = text(buildReportDocument(r, { format: 'full', target: 'screen' }));
     expect(doc).toContain('Детерминированная сводка');
-    expect(doc).toContain('не формировалась');
+    expect(doc).toContain('Не формировалась');
     const short = buildReportDocument(r, { format: 'short', target: 'screen' });
     expect(short.length).toBeLessThan(buildReportDocument(r, { format: 'full', target: 'screen' }).length);
   });
@@ -155,7 +156,7 @@ describe('AI context', () => {
     expect(ai.categories.symbolicEntryThemes.identity_illusion).toBe(1);
     expect(ai.categories.discussionThemes.spirituality).toBe(1);
     expect(ai.chronology.map((c) => c.transitionStatus)).toEqual(['no_move', 'none', 'none', 'manual_position', 'confirmed']);
-    expect(ai.participant.intentEvolution).toHaveLength(2);
+    expect(ai.intentEvolution.recordedFacts.records).toHaveLength(2);
     expect(ai.consent.externalLLMAllowed).toBe(false);
     const s = JSON.stringify(ai);
     expect(s).not.toContain('боюсь разочаровать');

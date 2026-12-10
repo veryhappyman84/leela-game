@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { openDb } from '../src/db/db';
 import {
   addReflection, createSession, endSession, exportData, importData, loadSession, participantState,
-  pauseSession, recordCell, recordRoll, resumeSession, setFinalIntent, startSession, updateParticipant, voidEvent,
+  pauseSession, recordCell, recordRoll, resumeSession, setFinalIntent, finishParticipantJourney, startSession, updateParticipant, voidEvent,
 } from '../src/db/repo';
 import { sessionActiveMs } from '../src/db/time';
 import { makeCtx } from './helpers';
@@ -133,10 +133,12 @@ describe('repository (IndexedDB)', () => {
     await expect(updateParticipant(ctx, p.id, { initialIntent: 'x' } as never)).rejects.toThrow(/initialIntent/);
     await expect(updateParticipant(ctx, p.id, { finalIntent: 'x' } as never)).rejects.toThrow(/finalIntent/);
     await startSession(ctx, session.id);
+    await finishParticipantJourney(ctx, session.id, p.id, 'ушла раньше');
     await setFinalIntent(ctx, session.id, p.id, { newIntent: 'Новый взгляд', confirmedByParticipant: true });
-    const { participants: [u] } = (await loadSession(ctx, session.id))!;
+    const { participants: [u], intents } = (await loadSession(ctx, session.id))!;
     expect(u.initialIntent).toBe('Понять, куда двигаться в работе');
-    expect(u.finalIntent).toBe('Новый взгляд');
+    expect(u.finalIntent).toBeNull(); // legacy field is not a second source
+    expect(intents.map((i) => i.newIntent)).toEqual(['Новый взгляд']);
   });
 
   it('reflections are linked to the right participant', async () => {

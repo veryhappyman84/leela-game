@@ -76,11 +76,19 @@ export const Participant = z.strictObject({
   intentCategory: IntentCategory,
   /** "Before" self-assessment; editable only until the participant's first move. */
   initialRatings: SelfAssessment,
-  /** Latest final intent (each version is kept in the intents table). */
+  /**
+   * LEGACY (Stage B/C v2), read-only since data model v3. The single source of the
+   * final intent, main insight and next actions is the Final Intent record in the
+   * intents table. These fields keep only values that could not be migrated into a
+   * participant-confirmed record (no record existed); they are never edited.
+   */
   finalIntent: z.string().max(2000).nullable(),
   finalRatings: SelfAssessment,
+  /** LEGACY, read-only (see finalIntent). */
   answerStatus: z.enum(['pending', 'answered', 'skipped']),
+  /** LEGACY, read-only (see finalIntent). */
   insights: z.string().max(5000),
+  /** LEGACY, read-only (see finalIntent). */
   intendedAction: z.string().max(2000),
   /** Consent to send this participant's permitted data to an external LLM (Stage D). */
   consentAI: z.boolean(),
@@ -106,6 +114,11 @@ export const EventType = z.enum([
   'intent_updated',
   /** A final intent version was recorded. */
   'intent_finalized',
+  /**
+   * The participant ended their own journey before reaching 68 (comment = reason).
+   * Cancelled by a `void` event; the original stays in the journal.
+   */
+  'participant_finished',
 ]);
 export type EventType = z.infer<typeof EventType>;
 
@@ -196,25 +209,63 @@ export type Reflection = z.infer<typeof Reflection>;
 // Intent evolution
 // ---------------------------------------------------------------------------
 
-export const IntentRecord = z.strictObject({
+/**
+ * Journey status of one participant (computed, never stored on the participant):
+ * IN_PROGRESS — playing; PAUSED — session paused; COMPLETED — reached 68 after entry;
+ * INCOMPLETE — the participant or the session finished before 68.
+ */
+export const JourneyStatus = z.enum(['IN_PROGRESS', 'PAUSED', 'COMPLETED', 'INCOMPLETE']);
+export type JourneyStatus = z.infer<typeof JourneyStatus>;
+
+const intentBase = {
   id,
   sessionId: id,
   participantId: id,
-  kind: z.enum(['intermediate', 'final']),
   /** Journal event (intent_updated / intent_finalized) that orders this record. */
   eventId: id,
   createdAt: isoUtc,
-  /** Number of the participant's effective moves at the time of the record. */
+  /** Number of the participant's effective (not cancelled) moves at the time of the record. */
   moveNumber: z.number().int().min(0),
+  /** Participant's cell at the time of the record (null before entry). */
   currentCell: cell.nullable(),
+  /** Wording that was current just before this record. */
   previousIntent: z.string().min(1).max(2000),
   newIntent: z.string().trim().min(1).max(2000),
+  /** Reason for the change, only if the participant named it. */
   reason: z.string().max(2000),
+  /** Participant's insight (for a final record: the main insight). */
   insight: z.string().max(5000),
+  /** Facilitator comment: facilitator audience only. */
   facilitatorComment: z.string().max(5000),
   /** Every change must be confirmed by the participant. */
   confirmedByParticipant: z.literal(true),
+};
+
+export const IntermediateIntentRecord = z.strictObject({
+  ...intentBase,
+  kind: z.literal('intermediate'),
 });
+export type IntermediateIntentRecord = z.infer<typeof IntermediateIntentRecord>;
+
+/** Final intent (data model v3): all optional content fields stay empty unless the participant gave them. */
+export const FinalIntentRecord = z.strictObject({
+  ...intentBase,
+  kind: z.literal('final'),
+  /** Snapshot of the immutable initial intent. */
+  initialIntent: z.string().min(1).max(2000),
+  /** Latest intermediate wording before this record, if any. */
+  lastIntermediateIntent: z.string().max(2000).nullable(),
+  answerToInitialQuestion: z.string().max(5000),
+  openQuestions: z.string().max(5000),
+  nextActions: z.string().max(5000),
+  /** Journey status when recorded; null only for records migrated from v2 (not recorded then). */
+  journeyStatus: z.enum(['COMPLETED', 'INCOMPLETE']).nullable(),
+  /** Set when the record was produced by a data migration (content came from older fields). */
+  migratedFrom: z.enum(['v2']).nullable(),
+});
+export type FinalIntentRecord = z.infer<typeof FinalIntentRecord>;
+
+export const IntentRecord = z.discriminatedUnion('kind', [IntermediateIntentRecord, FinalIntentRecord]);
 export type IntentRecord = z.infer<typeof IntentRecord>;
 
 /** Discussion themes of a move, confirmed by the facilitator. Latest record per event wins. */
@@ -263,7 +314,11 @@ export const Report = z.strictObject({
   createdAt: isoUtc,
   status: z.enum(['draft', 'final']),
   finalizedAt: isoUtc.nullable(),
-  completeness: z.enum(['complete', 'interim']),
+  /**
+   * Report kind by journey status: interim (IN_PROGRESS / PAUSED), incomplete
+   * (Incomplete Journey Report), completed (Completed Journey Report).
+   */
+  completeness: z.enum(['interim', 'incomplete', 'completed']),
   /** Immutable generated content. */
   structuredOutput: z.unknown(),
   /** Append-only facilitator edits; latest per field is current. */
@@ -272,7 +327,7 @@ export const Report = z.strictObject({
 export type Report = z.infer<typeof Report>;
 
 export const EXPORT_FORMAT = 'leela-ai-export';
-export const EXPORT_FORMAT_VERSION = 2;
+export const EXPORT_FORMAT_VERSION = 3;
 
 export const ExportFile = z.strictObject({
   format: z.literal(EXPORT_FORMAT),

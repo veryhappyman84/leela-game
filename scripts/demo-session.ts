@@ -4,7 +4,7 @@
  */
 import {
   addIntermediateIntent, addReflection, createSession, endSession, pauseSession, recordCell, recordRoll,
-  resumeSession, setDiscussionTopics, setFinalIntent, startSession, updateParticipant, voidEvent, type RepoContext,
+  resumeSession, setDiscussionTopics, setFinalIntent, startSession, updateParticipant, voidEvent, finishParticipantJourney, type RepoContext,
 } from '../src/db/repo';
 import { emptyAssessment } from '../src/domain/model';
 
@@ -43,12 +43,27 @@ export async function buildDemoSession(ctx: RepoContext & { tick(ms: number): vo
   const arrow = await recordRoll(ctx, s, anna.id, 4); min(5);
   await setDiscussionTopics(ctx, s, anna.id, arrow.id, ['spirituality']);
   await addReflection(ctx, { sessionId: s, participantId: anna.id, eventId: arrow.id, authorRole: 'facilitator', text: 'Стрела 54→68: обсудили преданность делу как выбор, а не долг.', visibility: 'participant' });
-  await setFinalIntent(ctx, s, anna.id, { newIntent: 'Выбрать одно направление и проверить его за месяц', confirmedByParticipant: true });
+  await setFinalIntent(ctx, s, anna.id, {
+    newIntent: 'Выбрать одно направление и проверить его за месяц',
+    reason: 'поняла, что ищу не «правильную» профессию, а своё решение',
+    insight: 'Мне важнее право выбирать, чем «правильная» профессия.',
+    answerToInitialQuestion: 'Двигаться туда, где я выбираю сама; начать с одного пробного проекта.',
+    openQuestions: 'Как говорить с родителями о своём выборе?',
+    nextActions: 'За месяц пройти пробный проект в выбранном направлении.',
+    facilitatorComment: 'Формулировка стала конкретной и проверяемой.',
+    confirmedByParticipant: true,
+  });
   await updateParticipant(ctx, anna.id, {
     finalRatings: { ...emptyAssessment(), intentClarity: 7, innerPeace: 6, lifeDirection: 6, innerConfidence: 5 },
-    insights: 'Мне важнее право выбирать, чем «правильная» профессия.',
-    intendedAction: 'За месяц пройти пробный проект в выбранном направлении.',
     consentAI: false, allowReportExport: true,
+  });
+  min(1);
+  // Boris ends his own journey early; the group session goes on.
+  await finishParticipantJourney(ctx, s, boris.id, 'нужно уйти раньше');
+  await setFinalIntent(ctx, s, boris.id, {
+    newIntent: 'Сделать первый шаг: написать брату',
+    openQuestions: 'Готов ли я услышать его версию?',
+    confirmedByParticipant: true,
   });
   min(3);
   await endSession(ctx, s);

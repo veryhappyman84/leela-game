@@ -12,6 +12,8 @@ import {
 } from './model';
 import { replay, type ParticipantStatus, type RouteStep } from './journal';
 import { activeMsBetween } from '../db/time';
+import { journeyCompletion } from './journeyStatus';
+import type { JourneyStatus } from './model';
 
 /**
  * Deterministic journey analytics (Stage C §2, §4). Pure: the same journal
@@ -93,6 +95,11 @@ export interface JourneyStats {
   sessionStatus: Session['status'];
   /** Participant reached the goal. */
   journeyComplete: boolean;
+  /** Individual journey status (IN_PROGRESS / PAUSED / COMPLETED / INCOMPLETE). */
+  journeyStatus: JourneyStatus;
+  journeyEndedBy: 'goal' | 'participant_finished' | 'session_ended' | null;
+  /** Individual completions that were cancelled (void of participant_finished). */
+  cancelledCompletions: number;
   sessionDurationMs: number;
   activeDurationMs: number;
   pauseDurationMs: number;
@@ -148,6 +155,8 @@ export function computeJourney(input: AnalyticsInput): JourneyAnalytics {
   const cardById = new Map(cards.map((c) => [c.id, c]));
   const pauses = session.pauseIntervals;
   const measuredAt = sessionMeasuredAt(session, events);
+  const completion = journeyCompletion(events, pid, rules);
+  const isMove = (e: GameEvent | undefined) => e?.type === 'roll' || e?.type === 'cell_recorded';
 
   // Latest confirmed discussion record per event.
   const discussion = new Map<string, DiscussionRecord>();
@@ -231,7 +240,8 @@ export function computeJourney(input: AnalyticsInput): JourneyAnalytics {
       confirmedArrows: steps.filter((s) => s.transitionStatus === 'confirmed' && s.transitionType === 'arrow').length,
       manualTransitions: steps.filter((s) => s.transitionStatus === 'manual').length,
       manualPositionRecords: steps.filter((s) => s.transitionStatus === 'manual_position').length,
-      cancelledEvents: own.filter((e) => e.type === 'void').length,
+      cancelledEvents: own.filter((e) => e.type === 'void' && isMove(byId.get(e.supersedesEventId ?? ''))).length,
+      cancelledCompletions: own.filter((e) => e.type === 'void' && byId.get(e.supersedesEventId ?? '')?.type === 'participant_finished').length,
       ineffectiveEvents: state.ineffectiveEventIds.length,
       levelDistribution,
       philosophicalThemeDistribution: themeDist,
@@ -242,7 +252,9 @@ export function computeJourney(input: AnalyticsInput): JourneyAnalytics {
       finalPosition: state.position,
       participantStatus: state.status,
       sessionStatus: session.status,
-      journeyComplete: state.status === 'completed',
+      journeyComplete: completion.status === 'COMPLETED',
+      journeyStatus: completion.status,
+      journeyEndedBy: completion.endedBy,
       sessionDurationMs,
       activeDurationMs,
       pauseDurationMs: Math.max(0, sessionDurationMs - activeDurationMs),

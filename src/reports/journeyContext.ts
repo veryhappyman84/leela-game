@@ -5,8 +5,9 @@ import { computeJourney, type JourneyStats, type JourneyStep } from '../domain/a
 import { detectPatterns, type Patterns } from '../domain/patterns';
 import { aiAllowed, inReport, pdfAllowed } from '../domain/access';
 import type {
-  DiscussionRecord, GameEvent, IntentRecord, Participant, Reflection, ReportAudience, Session,
+  DiscussionRecord, GameEvent, IntentRecord, JourneyStatus, Participant, Reflection, ReportAudience, Session,
 } from '../domain/model';
+import { finalIntentValidity, type FinalIntentValidity } from '../domain/journeyStatus';
 
 /**
  * The single, audience-filtered view of one participant's journey.
@@ -14,7 +15,7 @@ import type {
  * so nothing outside it can leak into a report.
  */
 
-export const GENERATOR_VERSION = 'local-report/1.0';
+export const GENERATOR_VERSION = 'local-report/1.1';
 
 export interface ContextSource {
   session: Session;
@@ -40,6 +41,8 @@ export interface ContextNote {
 export interface ContextIntent {
   id: string;
   eventId: string;
+  /** Journal sequence of the intent event (reference for evidence). */
+  sequence: number | null;
   kind: IntentRecord['kind'];
   at: string;
   moveNumber: number;
@@ -50,6 +53,31 @@ export interface ContextIntent {
   insight: string;
   /** Only in the facilitator audience. */
   facilitatorComment: string | null;
+  /** Final versions only (null for intermediate records). */
+  final: {
+    validity: FinalIntentValidity;
+    initialIntent: string;
+    lastIntermediateIntent: string | null;
+    answerToInitialQuestion: string;
+    openQuestions: string;
+    nextActions: string;
+    /** Journey status when recorded; null for records migrated from data model v2. */
+    journeyStatus: 'COMPLETED' | 'INCOMPLETE' | null;
+    migrated: boolean;
+  } | null;
+}
+
+/** Recorded Facts of Intent Evolution (part A), built deterministically. */
+export interface IntentEvolutionFacts {
+  initialIntent: string;
+  intermediateCount: number;
+  finalVersions: number;
+  /** Current final intent record id, if any. */
+  currentFinalId: string | null;
+  /** Latest actual wording (current final, else latest intermediate, else initial). */
+  latestWording: string;
+  /** True when no intermediate and no current final wording differs from the initial intent. */
+  unchanged: boolean;
 }
 
 export interface VisitedCard {
@@ -80,11 +108,17 @@ export interface JourneyContext {
   participant: {
     id: string; displayName: string;
     initialIntent: string; intentCategory: Participant['intentCategory'];
+    /** Current final intent wording (from the Final Intent record), if any. */
     finalIntent: string | null;
-    insights: string; intendedAction: string;
+    /** Read-only data of earlier versions that could not be migrated into a confirmed record. */
+    legacy: { finalIntent: string | null; insights: string; intendedAction: string } | null;
     consent: { externalLLM: boolean; sharing: boolean; reportExport: boolean };
   };
-  completeness: 'complete' | 'interim';
+  /** Report kind: interim (in progress / paused), incomplete or completed journey. */
+  completeness: 'interim' | 'incomplete' | 'completed';
+  journeyStatus: JourneyStatus;
+  journeyEndedBy: 'goal' | 'participant_finished' | 'session_ended' | null;
+  intentEvolution: IntentEvolutionFacts;
   steps: JourneyStep[];
   cancelled: { eventId: string; sequence: number; at: string; voidEventId: string }[];
   lifecycle: { eventId: string; sequence: number; at: string; type: GameEvent['type'] }[];
@@ -136,13 +170,34 @@ export function buildJourneyContext(src: ContextSource, participantId: string, a
     }))
     .sort((a, b) => (a.sequence ?? Infinity) - (b.sequence ?? Infinity) || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
 
+  const validity = finalIntentValidity(ownIntents, src.events, participantId, deps.rules);
   const intents: ContextIntent[] = [...ownIntents]
     .sort((a, b) => (seqOf.get(a.eventId) ?? 0) - (seqOf.get(b.eventId) ?? 0))
     .map((i) => ({
-      id: i.id, eventId: i.eventId, kind: i.kind, at: i.createdAt, moveNumber: i.moveNumber, cell: i.currentCell,
+      id: i.id, eventId: i.eventId, sequence: seqOf.get(i.eventId) ?? null, kind: i.kind, at: i.createdAt, moveNumber: i.moveNumber, cell: i.currentCell,
       previous: i.previousIntent, next: i.newIntent, reason: i.reason, insight: i.insight,
       facilitatorComment: audience === 'facilitator' ? i.facilitatorComment : null,
+      final: i.kind === 'final' ? {
+        validity: validity.get(i.id) ?? 'not_actual',
+        initialIntent: i.initialIntent, lastIntermediateIntent: i.lastIntermediateIntent,
+        answerToInitialQuestion: i.answerToInitialQuestion, openQuestions: i.openQuestions, nextActions: i.nextActions,
+        journeyStatus: i.journeyStatus, migrated: i.migratedFrom !== null,
+      } : null,
     }));
+  const currentFinal = intents.find((i) => i.final?.validity === 'current') ?? null;
+  const inter = intents.filter((i) => i.kind === 'intermediate');
+  const latestWording = currentFinal?.next ?? inter[inter.length - 1]?.next ?? participant.initialIntent;
+  const intentEvolution: IntentEvolutionFacts = {
+    initialIntent: participant.initialIntent,
+    intermediateCount: inter.length,
+    finalVersions: intents.filter((i) => i.kind === 'final').length,
+    currentFinalId: currentFinal?.id ?? null,
+    latestWording,
+    unchanged: latestWording.trim() === participant.initialIntent.trim(),
+  };
+  const legacy = participant.finalIntent || participant.insights.trim() || participant.intendedAction.trim()
+    ? { finalIntent: participant.finalIntent, insights: participant.insights, intendedAction: participant.intendedAction }
+    : null;
 
   const own = src.events.filter((e) => e.participantId === participantId);
   const voids = own.filter((e) => e.type === 'void');
@@ -155,16 +210,17 @@ export function buildJourneyContext(src: ContextSource, participantId: string, a
     .map((e) => ({ eventId: e.id, sequence: e.sequence, at: e.timestampUTC, type: e.type }));
 
   const visitedCards = buildVisitedCards(journey.steps, journey.stats, participant, deps.content.cards);
-  const complete = journey.stats.journeyComplete;
+  const js = journey.stats.journeyStatus;
+  const completeness = js === 'COMPLETED' ? 'completed' : js === 'INCOMPLETE' ? 'incomplete' : 'interim';
 
   const missing: string[] = [];
   if (journey.steps.length === 0) missing.push('noMoves');
-  if (!complete) missing.push('incomplete');
-  if (!participant.finalIntent) missing.push('finalIntent');
+  if (completeness !== 'completed') missing.push(completeness === 'incomplete' ? 'incompleteJourney' : 'incomplete');
+  if (!currentFinal) missing.push('finalIntent');
   if (Object.values(participant.initialRatings).every((v) => v === null)) missing.push('assessmentBefore');
   if (Object.values(participant.finalRatings).every((v) => v === null)) missing.push('assessmentAfter');
   if (journey.steps.some((s) => s.gameplayCells.length) && journey.stats.movesWithConfirmedDiscussion === 0) missing.push('discussion');
-  if (!participant.insights.trim()) missing.push('insights');
+  if (!currentFinal?.insight.trim()) missing.push('insights');
   if (deps.content.cards.some((c) => c.historicalContext === null)) missing.push('historicalContext');
 
   return {
@@ -179,10 +235,13 @@ export function buildJourneyContext(src: ContextSource, participantId: string, a
     participant: {
       id: participant.id, displayName: participant.displayName,
       initialIntent: participant.initialIntent, intentCategory: participant.intentCategory,
-      finalIntent: participant.finalIntent, insights: participant.insights, intendedAction: participant.intendedAction,
+      finalIntent: currentFinal?.next ?? null, legacy,
       consent: { externalLLM: participant.consentAI, sharing: participant.consentSharing, reportExport: participant.allowReportExport },
     },
-    completeness: complete ? 'complete' : 'interim',
+    completeness,
+    journeyStatus: js,
+    journeyEndedBy: journey.stats.journeyEndedBy,
+    intentEvolution,
     steps: journey.steps,
     cancelled,
     lifecycle,

@@ -1,7 +1,8 @@
 import { formatDateTime, formatDurationMs, t, type MessageKey } from '../i18n';
 import type { Report } from '../domain/model';
 import { latestEdits, type LocalReportOutput } from './store';
-import type { ContextNote, JourneyContext, VisitedCard } from './journeyContext';
+import type { ContextIntent, ContextNote, JourneyContext, VisitedCard } from './journeyContext';
+import { normalizeContext } from './normalize';
 
 /**
  * Report document model: a flat list of blocks rendered identically on screen
@@ -42,7 +43,7 @@ const topicName = (k: string) => t(`topic.${k}` as MessageKey);
 
 export function buildReportDocument(report: Report, opts: DocumentOptions): Block[] {
   const out = report.structuredOutput as LocalReportOutput;
-  const ctx = out.context;
+  const ctx = normalizeContext(out.context);
   const full = opts.format === 'full';
   const edits = latestEdits(report);
   const cards = new Map(ctx.visitedCards.map((c) => [c.id, c]));
@@ -54,7 +55,7 @@ export function buildReportDocument(report: Report, opts: DocumentOptions): Bloc
   b.push({ t: 'title', text: `LEELA AI — ${t(`report.audience.${report.audience}`)}` });
   b.push({ t: 'subtitle', text: `${participantLabel(ctx, opts.anonymize)} · ${t(full ? 'report.format.full' : 'report.format.short')} · ${t('report.version', { n: report.versionNumber })} (${t(`report.status.${report.status}`)})` });
   b.push({ t: 'p', text: t('report.kind'), tone: 'muted' });
-  if (ctx.completeness === 'interim') b.push({ t: 'p', text: t('report.interim'), tone: 'warn' });
+  b.push({ t: 'p', text: t(`report.kindTitle.${ctx.completeness}`), tone: ctx.completeness === 'completed' ? undefined : 'warn' });
   if (opts.stale) b.push({ t: 'p', text: t('report.stale'), tone: 'warn' });
 
   // Overview
@@ -63,30 +64,15 @@ export function buildReportDocument(report: Report, opts: DocumentOptions): Bloc
     ['Сессия', ctx.session.title || '—'],
     ['Режим', ctx.session.mode === 'group' ? `групповая (${ctx.session.participantCount})` : 'индивидуальная'],
     ['Статус сессии', t(`sstatus.${ctx.session.status}`)],
-    ['Статус участника', t(`pstatus.${s.participantStatus}`)],
+    ['Статус пути участника', `${t(`journey.${ctx.journeyStatus}` as MessageKey)}${ctx.journeyEndedBy ? ` — ${t(`journey.endedBy.${ctx.journeyEndedBy}` as MessageKey)}` : ''}`],
     ['Начало', ctx.session.startedAt ? formatDateTime(ctx.session.startedAt) : '—'],
     ['Окончание', ctx.session.endedAt ? formatDateTime(ctx.session.endedAt) : '—'],
     ['Отчёт создан', formatDateTime(report.createdAt)],
     ['Версии', `контент ${report.contentVersion}, темы ${report.classificationVersion}, правила ${report.rulesVersion}, журнал ред. ${report.sessionRevision}`],
   ] });
 
-  // Intent
-  b.push({ t: 'h', text: t('report.section.intent') });
-  b.push({ t: 'quote', text: ctx.participant.initialIntent, by: `тема запроса: ${topicName(ctx.participant.intentCategory)}` });
-
-  if (full) {
-    b.push({ t: 'h', text: t('report.section.evolution') });
-    if (ctx.intents.length === 0) b.push({ t: 'p', text: 'Изменений запроса не записано.', tone: 'muted' });
-    for (const i of ctx.intents) {
-      const where = `ход ${i.moveNumber}${i.cell ? `, клетка ${name(i.cell)}` : ''}, ${formatDateTime(i.at)}`;
-      b.push({ t: 'quote', text: i.next, by: `${i.kind === 'final' ? 'Финальная формулировка' : 'Промежуточное уточнение'} — ${where}` });
-      const rows: [string, string][] = [['Прежняя формулировка', i.previous]];
-      if (i.reason) rows.push(['Причина (со слов участника)', i.reason]);
-      if (i.insight) rows.push(['Осознание участника', i.insight]);
-      if (i.facilitatorComment) rows.push(['Комментарий проводника', i.facilitatorComment]);
-      b.push({ t: 'kv', rows });
-    }
-  }
+  // Intent Evolution (A: recorded facts; B/C: AI parts, not generated locally)
+  b.push(...intentEvolutionBlocks(ctx, full, name));
 
   // Entry
   const entry = ctx.steps.find((x) => x.transitionType === 'entry');
@@ -166,23 +152,6 @@ export function buildReportDocument(report: Report, opts: DocumentOptions): Bloc
     for (const n of fac) b.push(noteBlock(n));
   }
 
-  // Final intent
-  b.push({ t: 'h', text: t('report.section.finalIntent') });
-  b.push(ctx.participant.finalIntent ? { t: 'quote', text: ctx.participant.finalIntent, by: 'финальная формулировка участника' } : { t: 'p', text: t('report.notRecorded'), tone: 'muted' });
-  if (full) {
-    b.push({ t: 'h', text: t('report.section.intentComparison') });
-    b.push({ t: 'table', head: ['Этап', 'Формулировка'], rows: [
-      ['Исходный', ctx.participant.initialIntent],
-      ...ctx.intents.filter((i) => i.kind === 'intermediate').map((i) => [`Уточнение (ход ${i.moveNumber})`, i.next]),
-      ['Финальный', ctx.participant.finalIntent ?? t('report.notRecorded')],
-    ] });
-    b.push({ t: 'p', text: 'Сравнение показывает записанные формулировки; выводы о причинах изменений приложение не делает.', tone: 'muted' });
-  }
-
-  // Insights
-  b.push({ t: 'h', text: t('report.section.insights') });
-  b.push(ctx.participant.insights.trim() ? { t: 'quote', text: ctx.participant.insights, by: 'слова участника' } : { t: 'p', text: t('report.notRecorded'), tone: 'muted' });
-
   if (full) {
     b.push({ t: 'h', text: t('report.section.assessment') });
     b.push({ t: 'p', text: t('assessment.disclaimer'), tone: 'muted' });
@@ -190,8 +159,6 @@ export function buildReportDocument(report: Report, opts: DocumentOptions): Bloc
       t(`assessment.${a.key}` as MessageKey), a.before?.toString() ?? '—', a.after?.toString() ?? '—',
       a.diff === null ? '—' : (a.diff > 0 ? `+${a.diff}` : String(a.diff)),
     ]) });
-    b.push({ t: 'h', text: t('report.section.actions') });
-    b.push(ctx.participant.intendedAction.trim() ? { t: 'quote', text: ctx.participant.intendedAction, by: 'определено участником' } : { t: 'p', text: t('report.notRecorded'), tone: 'muted' });
   }
 
   // Statistics
@@ -235,10 +202,6 @@ export function buildReportDocument(report: Report, opts: DocumentOptions): Bloc
   }
 
   // AI (participant) / facilitator sections
-  if (full && report.audience === 'participant') {
-    b.push({ t: 'h', text: t('report.section.ai') });
-    b.push({ t: 'p', text: t('report.ai.unavailable'), tone: 'muted' });
-  }
   if (edits.commentary || edits.conclusions || (report.audience === 'facilitator' && full)) {
     b.push({ t: 'h', text: t('report.section.facilitator') });
     if (edits.commentary) b.push({ t: 'p', text: edits.commentary.text });
@@ -278,4 +241,89 @@ function noteBlock(n: ContextNote): Block {
     t: 'quote', text: n.text,
     by: `${n.authorRole === 'player' ? 'участник' : 'проводник'}${n.sequence ? `, к ходу #${n.sequence}` : ''} · ${t(`visibility.${n.visibility}`)}`,
   };
+}
+
+const finalLabel = (i: ContextIntent) => t(`finalValidity.${i.final?.validity ?? 'current'}` as MessageKey);
+
+function intentEvolutionBlocks(ctx: JourneyContext, full: boolean, name: (id: number | null) => string): Block[] {
+  const b: Block[] = [];
+  const ie = ctx.intentEvolution;
+  const inter = ctx.intents.filter((i) => i.kind === 'intermediate');
+  const finals = ctx.intents.filter((i) => i.kind === 'final');
+  const current = finals.find((i) => i.final?.validity === 'current') ?? null;
+  const where = (i: ContextIntent) => `#${i.sequence ?? '—'} · ход ${i.moveNumber}${i.cell ? `, клетка ${name(i.cell)}` : ', до входа'} · ${formatDateTime(i.at)}`;
+
+  b.push({ t: 'h', text: t('report.section.intentEvolution') });
+  b.push({ t: 'quote', text: ie.initialIntent, by: `Initial Intent — исходный запрос (не изменяется) · тема: ${topicName(ctx.participant.intentCategory)}` });
+  if (ie.unchanged) b.push({ t: 'p', text: t('report.ie.unchanged'), tone: 'muted' });
+
+  if (!full) {
+    if (inter.length) b.push({ t: 'p', text: `Промежуточных уточнений: ${inter.length}. Последнее: «${inter[inter.length - 1].next}».` });
+    b.push(current
+      ? { t: 'quote', text: current.next, by: 'Final Intent — финальная формулировка участника' }
+      : { t: 'p', text: t('report.ie.noFinal'), tone: 'muted' });
+    if (current?.insight) b.push({ t: 'quote', text: current.insight, by: 'главное осознание участника' });
+    if (current?.final?.nextActions) b.push({ t: 'quote', text: current.final.nextActions, by: 'намеченные действия участника' });
+    return b;
+  }
+
+  // A. Recorded facts
+  b.push({ t: 'h', text: t('report.ie.facts') });
+  b.push({ t: 'p', text: t('report.ie.factsNote'), tone: 'muted' });
+  b.push({ t: 'table', head: ['Этап', 'Событие', 'Формулировка'], rows: [
+    ['Initial Intent', 'до игры', ie.initialIntent],
+    ...ctx.intents.map((i) => [
+      i.kind === 'final' ? `Final Intent (${finalLabel(i)})` : 'Intermediate Intent',
+      where(i),
+      i.next,
+    ]),
+  ] });
+  if (!inter.length) b.push({ t: 'p', text: t('report.ie.noIntermediate'), tone: 'muted' });
+  for (const i of inter) {
+    const rows: [string, string][] = [['Когда', where(i)], ['Было', i.previous], ['Стало', i.next]];
+    if (i.reason) rows.push(['Причина (со слов участника)', i.reason]);
+    if (i.insight) rows.push(['Осознание участника', i.insight]);
+    if (i.facilitatorComment) rows.push(['Комментарий проводника', i.facilitatorComment]);
+    rows.push(['Подтверждено участником', 'да']);
+    b.push({ t: 'p', text: `Intermediate Intent · ${where(i)}` });
+    b.push({ t: 'kv', rows });
+  }
+  if (!finals.length) b.push({ t: 'p', text: t('report.ie.noFinal'), tone: 'muted' });
+  for (const i of finals) {
+    const f = i.final!;
+    const rows: [string, string][] = [
+      ['Когда', where(i)],
+      ['Статус версии', finalLabel(i)],
+      ['Статус пути при записи', f.journeyStatus ? t(`journey.${f.journeyStatus}` as MessageKey) : 'не зафиксирован (запись перенесена из прежней версии данных)'],
+      ['Первоначальный запрос', f.initialIntent],
+      ['Последнее промежуточное уточнение', f.lastIntermediateIntent ?? 'нет'],
+      ['Финальная формулировка', i.next],
+    ];
+    if (i.reason) rows.push(['Причина изменения (со слов участника)', i.reason]);
+    if (i.insight) rows.push(['Главное осознание участника', i.insight]);
+    if (f.answerToInitialQuestion) rows.push(['Ответ на первоначальный вопрос', f.answerToInitialQuestion]);
+    if (f.openQuestions) rows.push(['Нерешённые вопросы', f.openQuestions]);
+    if (f.nextActions) rows.push(['Намеченные дальнейшие действия', f.nextActions]);
+    if (i.facilitatorComment) rows.push(['Комментарий проводника', i.facilitatorComment]);
+    rows.push(['Подтверждено участником', 'да']);
+    b.push({ t: 'p', text: `Final Intent · ${finalLabel(i)}` });
+    b.push({ t: 'kv', rows });
+  }
+  if (ctx.participant.legacy) {
+    const l = ctx.participant.legacy;
+    const items = [
+      l.finalIntent ? `Финальный запрос: ${l.finalIntent}` : '',
+      l.insights ? `Осознания: ${l.insights}` : '',
+      l.intendedAction ? `Намеченное действие: ${l.intendedAction}` : '',
+    ].filter(Boolean);
+    b.push({ t: 'p', text: 'Данные прежней версии приложения (не подтверждены участником как финальный запрос):', tone: 'muted' });
+    b.push({ t: 'list', items });
+  }
+
+  // B / C — schema prepared, generation is Stage D
+  b.push({ t: 'h', text: t('report.ie.interpretation') });
+  b.push({ t: 'p', text: t('report.ie.notGenerated'), tone: 'muted' });
+  b.push({ t: 'h', text: t('report.ie.synthesis') });
+  b.push({ t: 'p', text: t('report.ie.notGenerated'), tone: 'muted' });
+  return b;
 }
