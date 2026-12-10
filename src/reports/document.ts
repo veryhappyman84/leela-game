@@ -1,6 +1,7 @@
 import { formatDateTime, formatDurationMs, t, type MessageKey } from '../i18n';
 import type { Report } from '../domain/model';
-import { latestEdits, type LocalReportOutput } from './store';
+import { aiPart, latestEdits, type AiReportPart, type ReportStoredOutput } from './store';
+import type { EvidenceRef } from '../ai/schemas/intentEvolution';
 import type { ContextIntent, ContextNote, JourneyContext, VisitedCard } from './journeyContext';
 import { normalizeContext } from './normalize';
 
@@ -42,7 +43,8 @@ const themeName = (ctx: JourneyContext, key: string) => ctx.content.themes.find(
 const topicName = (k: string) => t(`topic.${k}` as MessageKey);
 
 export function buildReportDocument(report: Report, opts: DocumentOptions): Block[] {
-  const out = report.structuredOutput as LocalReportOutput;
+  const out = report.structuredOutput as ReportStoredOutput;
+  const ai = aiPart(report);
   const ctx = normalizeContext(out.context);
   const full = opts.format === 'full';
   const edits = latestEdits(report);
@@ -54,7 +56,8 @@ export function buildReportDocument(report: Report, opts: DocumentOptions): Bloc
 
   b.push({ t: 'title', text: `LEELA AI — ${t(`report.audience.${report.audience}`)}` });
   b.push({ t: 'subtitle', text: `${participantLabel(ctx, opts.anonymize)} · ${t(full ? 'report.format.full' : 'report.format.short')} · ${t('report.version', { n: report.versionNumber })} (${t(`report.status.${report.status}`)})` });
-  b.push({ t: 'p', text: t('report.kind'), tone: 'muted' });
+  b.push({ t: 'p', text: t(ai ? 'report.kindAi' : 'report.kind'), tone: 'muted' });
+  if (ai?.meta.synthetic) b.push({ t: 'p', text: t('report.ai.synthetic'), tone: 'warn' });
   b.push({ t: 'p', text: t(`report.kindTitle.${ctx.completeness}`), tone: ctx.completeness === 'completed' ? undefined : 'warn' });
   if (opts.stale) b.push({ t: 'p', text: t('report.stale'), tone: 'warn' });
 
@@ -72,7 +75,8 @@ export function buildReportDocument(report: Report, opts: DocumentOptions): Bloc
   ] });
 
   // Intent Evolution (A: recorded facts; B/C: AI parts, not generated locally)
-  b.push(...intentEvolutionBlocks(ctx, full, name));
+  b.push(...intentEvolutionBlocks(ctx, full, name, ai));
+  if (ai) b.push(...aiReportBlocks(ctx, ai, full, report.audience === 'facilitator'));
 
   // Entry
   const entry = ctx.steps.find((x) => x.transitionType === 'entry');
@@ -245,7 +249,7 @@ function noteBlock(n: ContextNote): Block {
 
 const finalLabel = (i: ContextIntent) => t(`finalValidity.${i.final?.validity ?? 'current'}` as MessageKey);
 
-function intentEvolutionBlocks(ctx: JourneyContext, full: boolean, name: (id: number | null) => string): Block[] {
+function intentEvolutionBlocks(ctx: JourneyContext, full: boolean, name: (id: number | null) => string, ai: AiReportPart | null): Block[] {
   const b: Block[] = [];
   const ie = ctx.intentEvolution;
   const inter = ctx.intents.filter((i) => i.kind === 'intermediate');
@@ -264,6 +268,7 @@ function intentEvolutionBlocks(ctx: JourneyContext, full: boolean, name: (id: nu
       : { t: 'p', text: t('report.ie.noFinal'), tone: 'muted' });
     if (current?.insight) b.push({ t: 'quote', text: current.insight, by: 'главное осознание участника' });
     if (current?.final?.nextActions) b.push({ t: 'quote', text: current.final.nextActions, by: 'намеченные действия участника' });
+    if (ai) b.push({ t: 'p', text: t('report.ai.shortNote'), tone: 'muted' });
     return b;
   }
 
@@ -320,10 +325,80 @@ function intentEvolutionBlocks(ctx: JourneyContext, full: boolean, name: (id: nu
     b.push({ t: 'list', items });
   }
 
-  // B / C — schema prepared, generation is Stage D
+  // B / C — only from a validated AI report version; the local report never generates them
+  if (!ai) {
+    b.push({ t: 'h', text: t('report.ie.interpretation') });
+    b.push({ t: 'p', text: t('report.ie.notGenerated'), tone: 'muted' });
+    b.push({ t: 'h', text: t('report.ie.synthesis') });
+    b.push({ t: 'p', text: t('report.ie.notGenerated'), tone: 'muted' });
+    return b;
+  }
+  const ref = refLabel(ctx, name);
+  const o = ai.output;
   b.push({ t: 'h', text: t('report.ie.interpretation') });
-  b.push({ t: 'p', text: t('report.ie.notGenerated'), tone: 'muted' });
+  b.push({ t: 'p', text: t('report.ai.hypothesesLabel'), tone: 'warn' });
+  if (!o.interpretation.hypotheses.length) b.push({ t: 'p', text: o.interpretation.insufficientDataNote ?? t('report.ai.insufficient'), tone: 'muted' });
+  for (const h of o.interpretation.hypotheses) {
+    const tail = `${h.id} · ${t(`report.ai.confidence.${h.confidence}` as MessageKey)} · ${t('report.ai.evidence')}: ${h.evidence.map(ref).join('; ')}${h.insufficientEvidence ? ` · ${t('report.ai.insufficient')}: ${h.insufficientNote}` : ''}`;
+    b.push({ t: 'quote', text: h.statement, by: tail });
+  }
   b.push({ t: 'h', text: t('report.ie.synthesis') });
-  b.push({ t: 'p', text: t('report.ie.notGenerated'), tone: 'muted' });
+  b.push({ t: 'p', text: t('report.ai.synthesisLabel'), tone: 'warn' });
+  const syn = o.synthesis;
+  const parts = ['cameWith', 'journeyDevelopment', 'recurringThemes', 'recordedInsights', 'understandingChange', 'endingUnderstanding', 'openQuestions'] as const;
+  b.push({ t: 'kv', rows: parts.map((k) => [
+    t(`report.ai.part.${k}` as MessageKey),
+    `${syn[k].text}${syn[k].evidence.length ? ` (${t('report.ai.evidence')}: ${syn[k].evidence.map(ref).join('; ')})` : ''}`,
+  ]) });
+  b.push({ t: 'p', text: t(`report.ai.recordedChange.${syn.recordedChange}` as MessageKey), tone: 'muted' });
+  return b;
+}
+
+/** Human-readable label for an evidence reference (resolved against the report's own context). */
+function refLabel(ctx: JourneyContext, name: (id: number | null) => string) {
+  const steps = new Map(ctx.steps.map((s) => [s.eventId, s.sequence]));
+  const intents = new Map(ctx.intents.map((i) => [i.id, i]));
+  const notes = new Map(ctx.notes.map((n, i) => [n.id, i + 1]));
+  return (r: EvidenceRef): string => {
+    switch (r.type) {
+      case 'move': return steps.has(r.id) ? `ход #${steps.get(r.id)}` : 'ход';
+      case 'intent': { const i = intents.get(r.id); return i ? `${i.kind === 'final' ? 'Final' : 'Intermediate'} Intent #${i.sequence ?? '—'}` : 'запись запроса'; }
+      case 'note': return notes.has(r.id) ? `заметка ${notes.get(r.id)}` : 'заметка';
+      case 'card': return `клетка ${name(Number(r.id))}`;
+    }
+  };
+}
+
+function aiReportBlocks(ctx: JourneyContext, ai: AiReportPart, full: boolean, facilitator: boolean): Block[] {
+  const b: Block[] = [];
+  const o = ai.output;
+  const ref = refLabel(ctx, (id) => (id === null ? '—' : String(id)));
+  const part = (p: { text: string; evidence: EvidenceRef[] }) => `${p.text}${p.evidence.length ? ` (${t('report.ai.evidence')}: ${p.evidence.map(ref).join('; ')})` : ''}`;
+  b.push({ t: 'h', text: t('report.section.aiReport') });
+  b.push({ t: 'p', text: t('report.ai.synthesisLabel'), tone: 'warn' });
+  b.push({ t: 'kv', rows: [[t('report.ai.summary'), part(o.journeySummary)]] });
+  if (o.reflectionQuestions.length) {
+    b.push({ t: 'p', text: t('report.ai.reflectionQuestions') });
+    b.push({ t: 'list', items: o.reflectionQuestions });
+  }
+  if (facilitator && o.processObservations.length) {
+    b.push({ t: 'p', text: t('report.ai.processObservations') });
+    b.push({ t: 'list', items: o.processObservations.map(part) });
+  }
+  if (facilitator && o.supportDirections.length) {
+    b.push({ t: 'p', text: t('report.ai.supportDirections') });
+    b.push({ t: 'list', items: o.supportDirections.map(part) });
+  }
+  if (full) {
+    b.push({ t: 'p', text: t('report.ai.provenance') });
+    const m = ai.meta;
+    b.push({ t: 'kv', rows: [
+      [t('report.ai.provider'), `${m.provider} · ${m.model}${m.synthetic ? ' (Mock, не ИИ)' : ''}`],
+      [t('report.ai.promptVersion'), m.promptVersion],
+      [t('report.ai.review'), ai.review ? t('report.ai.reviewPassed') : t('report.ai.reviewSkipped')],
+      [t('report.ai.pseudonymized'), m.pseudonymized ? 'да' : 'нет (данные не покидали устройство)'],
+      [t('report.ai.kb'), m.kbIds.join(', ') || '—'],
+    ] });
+  }
   return b;
 }

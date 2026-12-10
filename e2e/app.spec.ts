@@ -188,6 +188,13 @@ test('stage C: intent evolution, timeline, statistics, report versions, PDF offl
   const fs = await import('node:fs');
   const head = fs.readFileSync(path).subarray(0, 5).toString();
   expect(head).toBe('%PDF-');
+
+  // Stage D8: Mock AI report works offline and is clearly labelled as not AI
+  await page.getByTestId('ai-report-mock').click();
+  await expect(page.getByTestId('report-versions').locator('li')).toHaveCount(3);
+  await expect(page.getByTestId('ai-report-tag')).toContainText('Mock, не ИИ');
+  await expect(page.getByTestId('report-view')).toContainText('Тестовый ответ Mock-провайдера');
+  await expect(page.getByTestId('report-view')).toContainText('Гипотезы ИИ, а не факты');
   await context.setOffline(false);
 });
 

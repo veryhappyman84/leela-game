@@ -9,6 +9,8 @@ import 'fake-indexeddb/auto';
 import { content, boardRules } from '../src/content';
 import { generateReport } from '../src/reports/store';
 import { reportToPdf } from '../src/pdf/exportPdf';
+import { generateAiReport } from '../src/reports/aiReport';
+import { MockProvider } from '../src/ai/providers/mock';
 import { renderPdf, type HbApi } from '../src/pdf/renderPdf';
 import { addReflection } from '../src/db/repo';
 import { buildDemoSession } from '../scripts/demo-session';
@@ -52,6 +54,18 @@ describe.skipIf(!hasPoppler)('PDF export', () => {
     expect(text).toContain('Детерминированная сводка');
     expect(text).not.toContain('боюсь разочаровать');
     expect(text).not.toContain('долго молчала');
+  });
+
+  it('renders an AI report version with labelled hypotheses and the Mock banner', async () => {
+    const ctx = makeCtx();
+    const { sessionId, anna } = await buildDemoSession(ctx);
+    const report = await generateAiReport(ctx, deps, sessionId, anna.id, 'participant', new MockProvider());
+    const { text } = pdfText(await reportToPdf(report, { format: 'full', anonymize: false, stale: false }, fonts, hbApi), 'ai.pdf');
+    const flat = text.replace(/\s+/g, ' ');
+    expect(flat).toContain('Гипотезы ИИ, а не факты');
+    expect(flat).toContain('Тестовый ответ Mock-провайдера');
+    expect(flat).not.toContain('боюсь разочаровать');
+    expect(flat).not.toContain('долго молчала');
   });
 
   it('anonymizes the participant name on request', async () => {

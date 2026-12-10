@@ -1,5 +1,5 @@
 import { buildReportDocument, participantLabel } from '../reports/document';
-import type { LocalReportOutput } from '../reports/store';
+import type { ReportStoredOutput } from '../reports/store';
 import type { Report } from '../domain/model';
 import { t } from '../i18n';
 import { renderPdf, type HbApi, type PdfFonts } from './renderPdf';
@@ -22,7 +22,7 @@ export interface PdfExportOptions {
 }
 
 export async function reportToPdf(report: Report, opts: PdfExportOptions, fonts: PdfFonts, hb: HbApi): Promise<Uint8Array> {
-  const ctx = (report.structuredOutput as LocalReportOutput).context;
+  const ctx = (report.structuredOutput as ReportStoredOutput).context;
   const blocks = buildReportDocument(report, { format: opts.format, target: 'pdf', anonymize: opts.anonymize, stale: opts.stale });
   const who = participantLabel(ctx, opts.anonymize);
   return renderPdf(blocks, fonts, hb, {

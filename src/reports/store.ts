@@ -1,7 +1,10 @@
 import { Report, type FacilitatorEdit, type ReportAudience } from '../domain/model';
 import { canonicalJson } from '../lib/canonical';
 import { sha256Hex } from '../lib/sha256';
-import { loadSession, RepoError, type RepoContext } from '../db/repo';
+import { loadSession, RepoError, type RepoContext, type SessionBundle } from '../db/repo';
+import type { InterpretMeta } from '../ai/orchestrator';
+import type { AiReportOutput, QualityCheckOutput } from '../ai/schemas/outputs';
+import type { OutputIssue } from '../ai/validateOutput';
 import { buildJourneyContext, GENERATOR_VERSION, type ContextDeps, type ContextSource, type JourneyContext } from './journeyContext';
 
 /**
@@ -21,12 +24,44 @@ export interface LocalReportOutput {
   context: JourneyContext;
 }
 
+/** AI-generated report (Stage D8): the same journey context (part A) plus the validated AI parts. */
+export const AI_REPORT_SCHEMA = 'leela-ai-report-version';
+export const AI_REPORT_GENERATOR_VERSION = 'ai-report/1.0';
+
+export interface AiReportPart {
+  task: string;
+  output: AiReportOutput;
+  /** Warnings that did not block the output (errors never get stored). */
+  warnings: OutputIssue[];
+  review: QualityCheckOutput | null;
+  meta: InterpretMeta;
+}
+
+export interface AiReportStoredOutput {
+  schema: typeof AI_REPORT_SCHEMA;
+  schemaVersion: 1;
+  kind: 'ai_interpretation';
+  aiGenerated: true;
+  /** True for the Mock provider: not produced by any AI model. */
+  synthetic: boolean;
+  locale: 'ru';
+  context: JourneyContext;
+  ai: AiReportPart;
+}
+
+export type ReportStoredOutput = LocalReportOutput | AiReportStoredOutput;
+
+export function aiPart(r: Report): AiReportPart | null {
+  const o = r.structuredOutput as ReportStoredOutput;
+  return o && 'ai' in o && o.kind === 'ai_interpretation' ? o.ai : null;
+}
+
 export function contextHash(ctx: JourneyContext): string {
   return sha256Hex(canonicalJson(ctx));
 }
 
-export function reportOutput(r: Report): LocalReportOutput {
-  return r.structuredOutput as LocalReportOutput;
+export function reportOutput(r: Report): ReportStoredOutput {
+  return r.structuredOutput as ReportStoredOutput;
 }
 
 export function currentContext(src: ContextSource, participantId: string, audience: ReportAudience, deps: ContextDeps): JourneyContext {
@@ -47,27 +82,27 @@ export function latestEdits(r: Report): Partial<Record<FacilitatorEdit['field'],
 const nowIso = (ctx: RepoContext) => (ctx.now ? ctx.now() : new Date()).toISOString();
 const newId = (ctx: RepoContext) => (ctx.newId ? ctx.newId() : crypto.randomUUID());
 
-export async function generateReport(
-  ctx: RepoContext, deps: ContextDeps, sessionId: string, participantId: string, audience: ReportAudience,
+export interface StoreFields {
+  generator: Report['generator'];
+  generatorVersion: string;
+  model: string;
+  promptVersion: string;
+  structuredOutput: ReportStoredOutput;
+}
+
+/** Writes a new immutable report version for (participant, audience). */
+export async function storeReportVersion(
+  ctx: RepoContext, deps: ContextDeps, bundle: SessionBundle, participantId: string, audience: ReportAudience,
+  context: JourneyContext, fields: StoreFields,
 ): Promise<Report> {
-  const bundle = await loadSession(ctx, sessionId);
-  if (!bundle) throw new RepoError('Сессия не найдена');
-  if (!bundle.session.participantIds.includes(participantId)) throw new RepoError('Участник не принадлежит этой сессии');
-  const context = buildJourneyContext(bundle, participantId, audience, deps);
-  const output: LocalReportOutput = {
-    schema: LOCAL_REPORT_SCHEMA, schemaVersion: 1, kind: 'deterministic_summary', aiGenerated: false, locale: 'ru', context,
-  };
   const { db } = ctx;
   return db.transaction('rw', db.reports, async () => {
     const prev = await db.reports.where('[participantId+audience]').equals([participantId, audience]).toArray();
     const report = Report.parse({
       id: newId(ctx),
-      sessionId, participantId, audience,
+      sessionId: bundle.session.id, participantId, audience,
       versionNumber: prev.reduce((m, r) => Math.max(m, r.versionNumber), 0) + 1,
-      generator: 'local-deterministic',
-      generatorVersion: GENERATOR_VERSION,
-      model: 'none',
-      promptVersion: 'none',
+      ...fields,
       sessionRevision: bundle.session.revision,
       inputHash: contextHash(context),
       contentVersion: deps.content.contentVersion,
@@ -77,11 +112,30 @@ export async function generateReport(
       status: 'draft',
       finalizedAt: null,
       completeness: context.completeness,
-      structuredOutput: output,
       facilitatorEdits: [],
     });
     await db.reports.add(report);
     return report;
+  });
+}
+
+export async function loadReportSource(ctx: RepoContext, sessionId: string, participantId: string): Promise<SessionBundle> {
+  const bundle = await loadSession(ctx, sessionId);
+  if (!bundle) throw new RepoError('Сессия не найдена');
+  if (!bundle.session.participantIds.includes(participantId)) throw new RepoError('Участник не принадлежит этой сессии');
+  return bundle;
+}
+
+export async function generateReport(
+  ctx: RepoContext, deps: ContextDeps, sessionId: string, participantId: string, audience: ReportAudience,
+): Promise<Report> {
+  const bundle = await loadReportSource(ctx, sessionId, participantId);
+  const context = buildJourneyContext(bundle, participantId, audience, deps);
+  const output: LocalReportOutput = {
+    schema: LOCAL_REPORT_SCHEMA, schemaVersion: 1, kind: 'deterministic_summary', aiGenerated: false, locale: 'ru', context,
+  };
+  return storeReportVersion(ctx, deps, bundle, participantId, audience, context, {
+    generator: 'local-deterministic', generatorVersion: GENERATOR_VERSION, model: 'none', promptVersion: 'none', structuredOutput: output,
   });
 }
 

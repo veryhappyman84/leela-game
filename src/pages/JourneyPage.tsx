@@ -244,7 +244,7 @@ function Reports({ bundle, participantId, onChange }: { bundle: SessionBundle; p
 
   async function act(fn: () => Promise<unknown>) {
     setError(null); setBusy(true);
-    try { await fn(); await onChange(); await refresh(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+    try { await fn(); await onChange(); await refresh(); } catch (e) { const d = (e as { details?: string[] }).details; setError(`${(e as Error).message}${d?.length ? `: ${d.join('; ')}` : ''}`); } finally { setBusy(false); }
   }
 
   return (
@@ -260,12 +260,19 @@ function Reports({ bundle, participantId, onChange }: { bundle: SessionBundle; p
           const r = await generateReport(repoCtx, deps, bundle.session.id, participantId, audience);
           setSelected(r.id);
         })}>Создать новую версию отчёта</button>
+        <button disabled={busy} data-testid="ai-report-mock" onClick={() => act(async () => {
+          const { generateAiReport } = await import('../reports/aiReport');
+          const { MockProvider } = await import('../ai/providers/mock');
+          const r = await generateAiReport(repoCtx, deps, bundle.session.id, participantId, audience, new MockProvider());
+          setSelected(r.id);
+        })}>AI-отчёт: тестовый Mock (без ИИ)</button>
         <button onClick={() => {
           const ai = buildAiContext(buildJourneyContext(bundle, participantId, audience, deps));
           downloadJson(`leela-ai-context-${audience}-rev${bundle.session.revision}.json`, JSON.parse(serializeAiContext(ai)));
         }}>AI-контекст (JSON)</button>
       </div>
-      <p className="muted small">Локальные отчёты составляются приложением детерминированно, без LLM и без сети. Данные никуда не передаются.</p>
+      <p className="muted small">Локальные отчёты составляются приложением детерминированно, без LLM и без сети. Данные никуда не передаются.
+        Кнопка «AI-отчёт: тестовый Mock» проверяет конвейер AI-отчёта на тестовом провайдере: ответ формируется без ИИ и без сети, внешние провайдеры выключены.</p>
       {error && <p role="alert" className="error">{error}</p>}
       {reports.length === 0 ? <p className="muted">Версий отчёта пока нет.</p> : (
         <>
@@ -277,6 +284,7 @@ function Reports({ bundle, participantId, onChange }: { bundle: SessionBundle; p
                   <input type="radio" name="report" checked={r.id === selected} onChange={() => setSelected(r.id)} />
                   {t('report.version', { n: r.versionNumber })} · {t(`report.status.${r.status}`)} · {fmtTime(r.createdAt)} · журнал ред. {r.sessionRevision}
                   <span className="tag">{t(`report.tag.${r.completeness}`)}</span>
+                  {r.generator === 'llm' && <span className="tag" data-testid="ai-report-tag">{r.model.startsWith('mock:') ? 'AI-разделы: Mock, не ИИ' : 'AI-интерпретация'}</span>}
                   {isStale(r, bundle, deps) && <span className="tag warn-tag">устарел</span>}
                 </label>
               </li>
