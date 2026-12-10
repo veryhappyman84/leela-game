@@ -1,5 +1,8 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { GameEvent, Participant, Reflection, Report, Session } from '../domain/model';
+import type {
+  DiscussionRecord, GameEvent, IntentRecord, Participant, Reflection, Report, Session,
+} from '../domain/model';
+import { participantV1toV2, reflectionV1toV2 } from './migrations';
 
 export interface MetaRow {
   key: string;
@@ -11,6 +14,8 @@ export type LeelaDB = Dexie & {
   participants: EntityTable<Participant, 'id'>;
   events: EntityTable<GameEvent, 'id'>;
   reflections: EntityTable<Reflection, 'id'>;
+  intents: EntityTable<IntentRecord, 'id'>;
+  discussions: EntityTable<DiscussionRecord, 'id'>;
   reports: EntityTable<Report, 'id'>;
   meta: EntityTable<MetaRow, 'key'>;
 };
@@ -31,5 +36,24 @@ export function openDb(name = DB_NAME): LeelaDB {
     reports: 'id, participantId',
     meta: 'key',
   });
+  // v2 (Stage C): intents, discussion themes, report audiences, note permissions, 7-metric self-assessment.
+  db.version(2)
+    .stores({
+      intents: 'id, sessionId, participantId, eventId',
+      discussions: 'id, sessionId, participantId, eventId',
+      reports: 'id, participantId, sessionId, [participantId+audience]',
+    })
+    .upgrade(async (tx) => {
+      await tx.table('participants').toCollection().modify((p, ref) => {
+        ref.value = participantV1toV2(p);
+      });
+      await tx.table('reflections').toCollection().modify((r, ref) => {
+        ref.value = reflectionV1toV2(r);
+      });
+      // v1 reports had no audience/versioning (and no UI created them): archive, don't lose.
+      const old = await tx.table('reports').toArray();
+      if (old.length) await tx.table('meta').put({ key: 'archivedReportsV1', value: old });
+      await tx.table('reports').clear();
+    });
   return db;
 }

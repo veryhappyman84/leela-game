@@ -1,39 +1,38 @@
 import { z } from 'zod';
 import {
   CONTENT_SCHEMA_VERSION,
+  ContentBundleV1,
   SourceCellV12,
-  type Card,
+  ThemeClassificationSource,
+  type CardBase,
   type ContentBundle,
 } from './schema';
 
 /**
- * Versioned content migrations.
+ * Versioned content migrations (ADR-0002).
  *
- * Each editorial package format gets one migration that turns the raw file into
- * the normalized ContentBundle (schemaVersion 1). New package formats add a new
- * entry here; old migrations are never edited, so every committed bundle can be
- * re-derived from its source file.
+ * 1. Source migrations turn a raw editorial package file into bundle v1.
+ * 2. Bundle migrations upgrade v1 → v2 → … ; each takes its own versioned input file.
+ * Existing migrations are never edited, so every bundle can be re-derived from sources.
  */
-export interface ContentMigration {
-  /** Identifier of the source format, stored in bundle.migratedFrom. */
-  id: string;
-  sourceContentVersion: string;
-  targetSchemaVersion: number;
-  migrate(raw: unknown): ContentBundle;
-}
 
 export const DISCLAIMER_RU =
   'Редакционный черновик. Карточки, вопросы и тематические подсказки — авторский текст, ' +
   'а не перевод книги Х. Джохари и не проверенный исторический комментарий. ' +
   'Ожидает исторической и лингвистической проверки.';
 
-const migrateSourceV12: ContentMigration = {
+export interface SourceMigration {
+  id: string;
+  sourceContentVersion: string;
+  migrate(raw: unknown): ContentBundleV1;
+}
+
+const migrateSourceV12: SourceMigration = {
   id: 'leela-package-cells-1.2-draft',
   sourceContentVersion: '1.2-draft',
-  targetSchemaVersion: CONTENT_SCHEMA_VERSION,
   migrate(raw) {
     const cells = z.array(SourceCellV12).parse(raw);
-    const cards: Card[] = [...cells]
+    const cards: CardBase[] = [...cells]
       .sort((a, b) => a.id - b.id)
       .map((c) => ({
         id: c.id,
@@ -49,8 +48,8 @@ const migrateSourceV12: ContentMigration = {
         interpretationStatus: c.interpretationStatus,
         source: c.source,
       }));
-    return {
-      schemaVersion: CONTENT_SCHEMA_VERSION,
+    return ContentBundleV1.parse({
+      schemaVersion: 1,
       contentVersion: '1.2-draft',
       boardEdition: 'johari-72-unverified',
       verificationStatus: 'editorial_draft',
@@ -58,14 +57,47 @@ const migrateSourceV12: ContentMigration = {
       migratedFrom: this.id,
       disclaimer: DISCLAIMER_RU,
       cards,
-    };
+    });
   },
 };
 
-export const CONTENT_MIGRATIONS: readonly ContentMigration[] = [migrateSourceV12];
+export const SOURCE_MIGRATIONS: readonly SourceMigration[] = [migrateSourceV12];
 
-export function findMigration(sourceContentVersion: string): ContentMigration {
-  const m = CONTENT_MIGRATIONS.find((x) => x.sourceContentVersion === sourceContentVersion);
+/** v1 → v2: attach the author's philosophical theme classification (each cell exactly one theme). */
+export function migrateBundleV1toV2(v1: ContentBundleV1, classificationRaw: unknown): ContentBundle {
+  const cls = ThemeClassificationSource.parse(classificationRaw);
+  const byCell = new Map<number, string[]>();
+  for (const t of cls.themes) {
+    for (const cell of t.cells) byCell.set(cell, [...(byCell.get(cell) ?? []), t.key]);
+  }
+  const missing = v1.cards.filter((c) => !byCell.has(c.id)).map((c) => c.id);
+  if (missing.length) throw new Error(`Theme classification misses cells: ${missing.join(', ')}`);
+  const dup = [...byCell.entries()].filter(([, ks]) => ks.length > 1).map(([c]) => c);
+  if (dup.length) throw new Error(`Cells assigned to several themes: ${dup.join(', ')}`);
+  const keys = cls.themes.map((t) => t.key);
+  if (new Set(keys).size !== keys.length) throw new Error('Duplicate theme keys');
+  return {
+    schemaVersion: CONTENT_SCHEMA_VERSION,
+    contentVersion: v1.contentVersion,
+    boardEdition: v1.boardEdition,
+    verificationStatus: v1.verificationStatus,
+    language: v1.language,
+    migrations: [v1.migratedFrom, `philosophical-themes-${cls.version}`],
+    disclaimer: v1.disclaimer,
+    classifications: {
+      philosophicalThemes: {
+        version: cls.version,
+        status: cls.status,
+        note: cls.note,
+        themes: cls.themes.map(({ key, ru, en }) => ({ key, ru, en })),
+      },
+    },
+    cards: v1.cards.map((c) => ({ ...c, philosophicalThemes: byCell.get(c.id)! })),
+  };
+}
+
+export function findSourceMigration(sourceContentVersion: string): SourceMigration {
+  const m = SOURCE_MIGRATIONS.find((x) => x.sourceContentVersion === sourceContentVersion);
   if (!m) throw new Error(`No content migration for source version "${sourceContentVersion}"`);
   return m;
 }
@@ -80,6 +112,11 @@ export function detectSourceVersion(raw: unknown): string {
   return v;
 }
 
-export function migrateSource(raw: unknown): ContentBundle {
-  return findMigration(detectSourceVersion(raw)).migrate(raw);
+export function migrateSourceToV1(raw: unknown): ContentBundleV1 {
+  return findSourceMigration(detectSourceVersion(raw)).migrate(raw);
+}
+
+/** Full chain: source cells + versioned classification → current bundle. */
+export function migrateSource(rawCells: unknown, themeClassification: unknown): ContentBundle {
+  return migrateBundleV1toV2(migrateSourceToV1(rawCells), themeClassification);
 }

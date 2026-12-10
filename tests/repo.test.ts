@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { openDb } from '../src/db/db';
 import {
   addReflection, createSession, endSession, exportData, importData, loadSession, participantState,
-  pauseSession, recordCell, recordRoll, resumeSession, startSession, updateParticipant, voidEvent,
+  pauseSession, recordCell, recordRoll, resumeSession, setFinalIntent, startSession, updateParticipant, voidEvent,
 } from '../src/db/repo';
 import { sessionActiveMs } from '../src/db/time';
 import { makeCtx } from './helpers';
@@ -127,11 +127,14 @@ describe('repository (IndexedDB)', () => {
     expect((await loadSession(ctx, session.id))!.session.status).toBe('completed');
   });
 
-  it('initial intent is immutable; final intent is stored', async () => {
+  it('initial intent is immutable; final intent goes through intent records', async () => {
     const ctx = makeCtx();
-    const { participants: [p] } = await createSession(ctx, twoPlayers);
+    const { session, participants: [p] } = await createSession(ctx, twoPlayers);
     await expect(updateParticipant(ctx, p.id, { initialIntent: 'x' } as never)).rejects.toThrow(/initialIntent/);
-    const u = await updateParticipant(ctx, p.id, { finalIntent: 'Новый взгляд', answerStatus: 'answered' });
+    await expect(updateParticipant(ctx, p.id, { finalIntent: 'x' } as never)).rejects.toThrow(/finalIntent/);
+    await startSession(ctx, session.id);
+    await setFinalIntent(ctx, session.id, p.id, { newIntent: 'Новый взгляд', confirmedByParticipant: true });
+    const { participants: [u] } = (await loadSession(ctx, session.id))!;
     expect(u.initialIntent).toBe('Понять, куда двигаться в работе');
     expect(u.finalIntent).toBe('Новый взгляд');
   });
@@ -157,7 +160,7 @@ describe('repository (IndexedDB)', () => {
     const file = await exportData(ctx);
     const json = JSON.parse(JSON.stringify(file));
     const ctx2 = makeCtx();
-    expect(await importData(ctx2, json)).toEqual({ sessions: 1, events: 2 });
+    expect(await importData(ctx2, json)).toMatchObject({ sessions: 1, events: 2 });
     const loaded = (await loadSession(ctx2, session.id))!;
     expect(participantState(ctx2, loaded.events, a.id).position).toBe(6);
     await expect(importData(ctx2, json)).rejects.toThrow(/уже есть/);

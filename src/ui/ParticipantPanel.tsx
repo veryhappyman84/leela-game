@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react';
-import type { GameEvent, Participant } from '../domain/model';
+import type { GameEvent, Participant, Reflection } from '../domain/model';
 import {
-  addReflection, participantState, previewRoll, recordCell, recordRoll, updateParticipant, voidEvent,
-  type SessionBundle,
+  addIntermediateIntent, addReflection, participantState, previewRoll, recordCell, recordRoll, setDiscussionTopics,
+  setFinalIntent, setInitialAssessment, updateParticipant, voidEvent, type SessionBundle,
 } from '../db/repo';
 import { boardRules, getCard } from '../content';
 import { TOPIC_KEYS, type TopicKey } from '../content/schema';
 import type { MoveProposal } from '../domain/journal';
+import { t, type MessageKey } from '../i18n';
 import { repoCtx } from './appContext';
 import { CardDetails } from './CardDetails';
+import { AssessmentEditor, IntentForm, TopicPicker, VisibilitySelect } from './forms';
 import { PLAYER_STATUS_RU, TRANSITION_RU, VISIBILITY_RU, fmtTime } from './labels';
 
 function cellName(n: number | null) {
@@ -24,9 +26,11 @@ interface Props {
 }
 
 export function ParticipantPanel({ bundle, participant: p, onChange }: Props) {
-  const { session, events, reflections } = bundle;
+  const { session, events, reflections, intents, discussions } = bundle;
   const state = useMemo(() => participantState(repoCtx, events, p.id), [events, p.id]);
   const active = session.status === 'active';
+  const playing = active || session.status === 'paused';
+  const started = session.status !== 'draft';
   const canMove = active && state.status !== 'completed';
   const [error, setError] = useState<string | null>(null);
 
@@ -67,23 +71,38 @@ export function ParticipantPanel({ bundle, participant: p, onChange }: Props) {
     if (ok) { setCellInput(''); setComment(''); }
   }
 
-  const own = events.filter((e) => e.participantId === p.id && e.type !== 'void');
+  const own = events.filter((e) => e.participantId === p.id && (e.type === 'roll' || e.type === 'cell_recorded'));
   const voided = new Set(state.voidedEventIds);
   const ineffective = new Set(state.ineffectiveEventIds);
   const currentCard = state.position !== null ? getCard(state.position) : undefined;
   const defaultTopic: TopicKey | null = TOPIC_KEYS.includes(p.intentCategory as TopicKey) ? (p.intentCategory as TopicKey) : null;
+  const latestTopics = new Map<string, TopicKey[]>();
+  for (const d of discussions.filter((x) => x.participantId === p.id)) latestTopics.set(d.eventId, d.topics);
+  const myIntents = intents.filter((i) => i.participantId === p.id);
+  const currentIntent = myIntents.length ? myIntents[myIntents.length - 1].newIntent : p.initialIntent;
 
   return (
     <div className="participant" data-testid="participant-panel">
       <div className="participant-head">
         <h2>{p.displayName}</h2>
-        <p><strong>Исходный запрос:</strong> <span data-testid="initial-intent">{p.initialIntent}</span></p>
+        <p><strong>Исходный запрос:</strong> <span data-testid="initial-intent">{p.initialIntent}</span>
+          {' '}<span className="tag">{t(`topic.${p.intentCategory}` as MessageKey)}</span></p>
+        {myIntents.length > 0 && <p><strong>Текущая формулировка:</strong> <span data-testid="current-intent">{currentIntent}</span></p>}
         <p>
           Статус: <strong data-testid="player-status">{PLAYER_STATUS_RU[state.status]}</strong> · Позиция:{' '}
           <strong data-testid="player-position">{state.position === null ? 'до входа' : cellName(state.position)}</strong>
         </p>
+        <a className="button" href={`#/sessions/${session.id}/p/${p.id}`}>Хронология, статистика и отчёты →</a>
       </div>
       {error && <p role="alert" className="error">{error}</p>}
+
+      {own.length === 0 && (
+        <details>
+          <summary>Самооценка до игры (необязательно)</summary>
+          <AssessmentEditor label="Самооценка до игры" value={p.initialRatings}
+            onSave={(v) => run(() => setInitialAssessment(repoCtx, p.id, v))} />
+        </details>
+      )}
 
       {canMove && (
         <div className="entry-box">
@@ -139,10 +158,18 @@ export function ParticipantPanel({ bundle, participant: p, onChange }: Props) {
           </details>
         </div>
       )}
-      {!active && session.status !== 'completed' && session.status !== 'ended_early' && (
+      {!active && (session.status === 'draft' || session.status === 'paused') && (
         <p className="muted">{session.status === 'draft' ? 'Начните сессию, чтобы записывать ходы.' : 'Сессия на паузе.'}</p>
       )}
       {state.status === 'completed' && <p className="ok">Участник дошёл до {boardRules.goal}. Новые ходы невозможны.</p>}
+
+      {playing && (
+        <details className="intent-box">
+          <summary>Уточнить запрос ({myIntents.filter((i) => i.kind === 'intermediate').length})</summary>
+          <p className="muted small">Исходный запрос не меняется; каждое уточнение сохраняется отдельно и требует подтверждения участника.</p>
+          <IntentForm kind="intermediate" onSave={(v) => run(() => addIntermediateIntent(repoCtx, session.id, p.id, v))} />
+        </details>
+      )}
 
       {currentCard && (
         <details className="current-card" open>
@@ -156,11 +183,15 @@ export function ParticipantPanel({ bundle, participant: p, onChange }: Props) {
         <ol className="journal" data-testid="journal">
           {own.map((e) => (
             <JournalRow key={e.id} e={e} voided={voided.has(e.id)} ineffective={ineffective.has(e.id)}
-              canVoid={active} onVoid={() => {
+              canVoid={active} canEdit={started}
+              onVoid={() => {
                 if (window.confirm(`Отменить ход #${e.sequence}? Запись останется в журнале как отменённая.`)) {
                   void run(() => voidEvent(repoCtx, session.id, e.id, 'отменено проводником'));
                 }
               }}
+              topics={latestTopics.get(e.id) ?? null}
+              suggestedTopic={defaultTopic}
+              onTopics={(ts) => run(() => setDiscussionTopics(repoCtx, session.id, p.id, e.id, ts))}
               notes={reflections.filter((r) => r.eventId === e.id && r.participantId === p.id)}
               onNote={(text, role, vis) => run(() => addReflection(repoCtx, {
                 sessionId: session.id, participantId: p.id, eventId: e.id, authorRole: role, text, visibility: vis,
@@ -170,19 +201,21 @@ export function ParticipantPanel({ bundle, participant: p, onChange }: Props) {
         </ol>
       )}
 
-      <FinalSection participant={p} onSave={(patch) => run(() => updateParticipant(repoCtx, p.id, patch))} />
+      {started && <FinalSection participant={p} sessionId={session.id} run={run} />}
     </div>
   );
 }
 
 type Role = 'player' | 'facilitator';
-type Vis = 'private' | 'facilitator' | 'group';
+type Vis = Reflection['visibility'];
 
-function JournalRow({ e, voided, ineffective, canVoid, onVoid, notes, onNote }: {
-  e: GameEvent; voided: boolean; ineffective: boolean; canVoid: boolean; onVoid: () => void;
-  notes: SessionBundle['reflections']; onNote: (text: string, role: Role, vis: Vis) => Promise<boolean>;
+function JournalRow({ e, voided, ineffective, canVoid, canEdit, onVoid, notes, onNote, topics, suggestedTopic, onTopics }: {
+  e: GameEvent; voided: boolean; ineffective: boolean; canVoid: boolean; canEdit: boolean; onVoid: () => void;
+  notes: Reflection[]; onNote: (text: string, role: Role, vis: Vis) => Promise<boolean>;
+  topics: TopicKey[] | null; suggestedTopic: TopicKey | null; onTopics: (t: TopicKey[]) => Promise<boolean>;
 }) {
   const [open, setOpen] = useState(false);
+  const [topicsOpen, setTopicsOpen] = useState(false);
   const [text, setText] = useState('');
   const [role, setRole] = useState<Role>('player');
   const [vis, setVis] = useState<Vis>('facilitator');
@@ -191,16 +224,22 @@ function JournalRow({ e, voided, ineffective, canVoid, onVoid, notes, onNote }: 
       <div className="row-main">
         <span className="seq">#{e.sequence}</span>
         <span>{fmtTime(e.timestampUTC)}</span>
-        {e.dice !== null && <span className="die">🎲 {e.dice}</span>}
+        {e.dice !== null && <span className="die">Кубик {e.dice}</span>}
         <span>{e.transitionType ? TRANSITION_RU[e.transitionType] : e.type}</span>
         {e.landedCell !== null && <span>→ {cellName(e.landedCell)}{e.finalCell !== e.landedCell ? ` → ${cellName(e.finalCell)}` : ''}</span>}
         {e.manualOverride && <span className="tag">ручная корректировка</span>}
         {voided && <span className="tag">отменено</span>}
         {ineffective && <span className="tag">не действует после исправления</span>}
+        {topics && topics.length > 0 && <span className="tag">темы: {topics.map((k) => t(`topic.${k}` as MessageKey)).join(', ')}</span>}
         {e.comment && <span className="muted">«{e.comment}»</span>}
         {canVoid && !voided && <button type="button" className="small" onClick={onVoid}>Отменить</button>}
-        <button type="button" className="small" onClick={() => setOpen(!open)}>Заметка ({notes.length})</button>
+        {canEdit && !voided && <button type="button" className="small" onClick={() => setTopicsOpen(!topicsOpen)}>Темы</button>}
+        {canEdit && <button type="button" className="small" onClick={() => setOpen(!open)}>Заметка ({notes.length})</button>}
       </div>
+      {topicsOpen && (
+        <TopicPicker current={topics} suggested={suggestedTopic}
+          onConfirm={async (ts) => { const ok = await onTopics(ts); if (ok) setTopicsOpen(false); return ok; }} />
+      )}
       {notes.length > 0 && (
         <ul className="notes">
           {notes.map((r) => (
@@ -217,9 +256,7 @@ function JournalRow({ e, voided, ineffective, canVoid, onVoid, notes, onNote }: 
             <option value="player">Слова игрока</option>
             <option value="facilitator">Заметка проводника</option>
           </select>
-          <select value={vis} onChange={(ev) => setVis(ev.target.value as Vis)} aria-label="Видимость">
-            {Object.entries(VISIBILITY_RU).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
+          <VisibilitySelect value={vis} onChange={setVis} />
           <button type="button" disabled={!text.trim()} onClick={async () => {
             if (await onNote(text, role, vis)) { setText(''); setOpen(false); }
           }}>Сохранить</button>
@@ -229,20 +266,17 @@ function JournalRow({ e, voided, ineffective, canVoid, onVoid, notes, onNote }: 
   );
 }
 
-function FinalSection({ participant: p, onSave }: {
-  participant: Participant; onSave: (patch: Parameters<typeof updateParticipant>[2]) => Promise<boolean>;
+function FinalSection({ participant: p, sessionId, run }: {
+  participant: Participant; sessionId: string; run: (a: () => Promise<unknown>) => Promise<boolean>;
 }) {
-  const [finalIntent, setFinalIntent] = useState(p.finalIntent ?? '');
   const [insights, setInsights] = useState(p.insights);
   const [intendedAction, setIntendedAction] = useState(p.intendedAction);
   const [saved, setSaved] = useState(false);
   return (
     <details className="final">
       <summary>Финальный запрос и итоги</summary>
-      <label>
-        Финальный запрос
-        <textarea rows={2} value={finalIntent} onChange={(e) => { setFinalIntent(e.target.value); setSaved(false); }} />
-      </label>
+      <p><strong>Финальный запрос:</strong> <span data-testid="final-intent">{p.finalIntent ?? 'не записан'}</span></p>
+      <IntentForm kind="final" onSave={(v) => run(() => setFinalIntent(repoCtx, sessionId, p.id, v))} />
       <label>
         Осознания (словами игрока)
         <textarea rows={3} value={insights} onChange={(e) => { setInsights(e.target.value); setSaved(false); }} />
@@ -251,14 +285,30 @@ function FinalSection({ participant: p, onSave }: {
         Намеченное действие
         <textarea rows={2} value={intendedAction} onChange={(e) => { setIntendedAction(e.target.value); setSaved(false); }} />
       </label>
-      <button type="button" onClick={async () => {
-        const ok = await onSave({
-          finalIntent: finalIntent.trim() || null, insights, intendedAction,
-          answerStatus: finalIntent.trim() ? 'answered' : 'pending',
-        });
-        setSaved(ok);
-      }}>Сохранить итоги</button>
+      <button type="button" onClick={async () => setSaved(await run(() => updateParticipant(repoCtx, p.id, { insights, intendedAction })))}>
+        Сохранить итоги
+      </button>
       {saved && <span className="ok" role="status"> Сохранено</span>}
+      <AssessmentEditor label="Самооценка после игры" value={p.finalRatings}
+        onSave={(v) => run(() => updateParticipant(repoCtx, p.id, { finalRatings: v }))} />
+      <fieldset>
+        <legend>Согласия участника</legend>
+        <label className="check">
+          <input type="checkbox" checked={p.allowReportExport}
+            onChange={(e) => void run(() => updateParticipant(repoCtx, p.id, { allowReportExport: e.target.checked }))} />
+          Разрешает экспорт своих отчётов (PDF / JSON)
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={p.consentAI}
+            onChange={(e) => void run(() => updateParticipant(repoCtx, p.id, { consentAI: e.target.checked }))} />
+          Согласен на передачу разрешённых данных внешней LLM (этап D; сейчас ничего не передаётся)
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={p.consentSharing}
+            onChange={(e) => void run(() => updateParticipant(repoCtx, p.id, { consentSharing: e.target.checked }))} />
+          Согласен на сравнение с прошлыми играми
+        </label>
+      </fieldset>
     </details>
   );
 }

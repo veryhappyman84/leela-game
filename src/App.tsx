@@ -7,6 +7,7 @@ import { CardPage } from './pages/CardPage';
 import { SessionsPage } from './pages/SessionsPage';
 import { NewSessionPage } from './pages/NewSessionPage';
 import { SessionPage } from './pages/SessionPage';
+import { JourneyPage } from './pages/JourneyPage';
 
 function useOnline() {
   const [online, setOnline] = useState(navigator.onLine);
@@ -27,6 +28,7 @@ function Route({ path }: { path: string }) {
   if ((m = match('/cards/:id', path))) return <CardPage id={Number(m.id)} />;
   if (match('/cards', path)) return <CatalogPage />;
   if (match('/sessions/new', path)) return <NewSessionPage />;
+  if ((m = match('/sessions/:sid/p/:pid', path))) return <JourneyPage sessionId={m.sid} participantId={m.pid} />;
   if ((m = match('/sessions/:id', path))) return <SessionPage id={m.id} />;
   if (match('/sessions', path)) return <SessionsPage />;
   return <HomePage />;

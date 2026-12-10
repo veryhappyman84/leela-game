@@ -126,3 +126,67 @@ test('keyboard: dice buttons reachable and operable', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('player-position')).toContainText('6');
 });
+
+test('stage C: intent evolution, timeline, statistics, report versions, PDF offline', async ({ page, context }) => {
+  page.on('dialog', (d) => d.accept());
+  await createGroupSession(page);
+  await page.getByRole('button', { name: 'Начать сессию' }).click();
+  await roll(page, 6);
+  await roll(page, 4);
+  await expect(page.getByTestId('player-position')).toContainText('10');
+
+  // Intermediate intent requires participant confirmation
+  await page.getByText(/Уточнить запрос/).click();
+  await page.getByLabel('Новая формулировка запроса').fill('Найти работу, где я полезна');
+  const save = page.getByRole('button', { name: 'Записать уточнение запроса' });
+  await expect(save).toBeDisabled();
+  await page.locator('.intent-box').getByLabel('Участник подтвердил эту формулировку').check();
+  await save.click();
+  await expect(page.getByTestId('current-intent')).toHaveText('Найти работу, где я полезна');
+  await expect(page.getByTestId('initial-intent')).toHaveText('Найти направление в работе');
+
+  // Allow export
+  await page.getByText('Финальный запрос и итоги').click();
+  await page.getByLabel(/Разрешает экспорт своих отчётов/).click();
+  await expect(page.getByLabel(/Разрешает экспорт своих отчётов/)).toBeChecked();
+
+  // Journey page
+  await page.getByRole('link', { name: /Хронология, статистика и отчёты/ }).click();
+  await expect(page.getByRole('heading', { name: /Анна: путь участника/ })).toBeVisible();
+  await expect(page.getByTestId('timeline-move')).toHaveCount(2);
+  await expect(page.getByTestId('timeline')).toContainText('Уточнение запроса');
+  await page.getByTestId('timeline-move').last().getByRole('link', { name: /^10 / }).click();
+  await expect(page).toHaveURL(/#\/cards\/10$/);
+  await page.goBack();
+
+  await page.getByRole('tab', { name: 'Статистика' }).click();
+  await expect(page.getByTestId('stats')).toContainText('Всего бросков');
+
+  await page.getByRole('tab', { name: 'Отчёты' }).click();
+  await page.getByRole('button', { name: 'Создать новую версию отчёта' }).click();
+  await expect(page.getByTestId('report-versions').locator('li')).toHaveCount(1);
+  await expect(page.getByTestId('report-view')).toContainText('не AI-интерпретация');
+  await expect(page.getByTestId('report-view')).not.toContainText('Понять отношения'); // other participant's intent
+
+  // New move makes the report stale
+  await page.getByRole('link', { name: /← Сессия/ }).click();
+  await roll(page, 2);
+  await page.getByRole('link', { name: /Хронология, статистика и отчёты/ }).click();
+  await page.getByRole('tab', { name: 'Отчёты' }).click();
+  await expect(page.getByTestId('report-versions')).toContainText('устарел');
+  await page.getByRole('button', { name: 'Создать новую версию отчёта' }).click();
+  await expect(page.getByTestId('report-versions').locator('li')).toHaveCount(2);
+
+  // PDF works offline (fonts + WASM precached)
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload();
+  await page.getByRole('tab', { name: 'Отчёты' }).click();
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Полный' }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Скачать PDF' }).click()]);
+  const path = await download.path();
+  const fs = await import('node:fs');
+  const head = fs.readFileSync(path).subarray(0, 5).toString();
+  expect(head).toBe('%PDF-');
+  await context.setOffline(false);
+});

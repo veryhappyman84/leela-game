@@ -61,6 +61,14 @@ export function validateBundle(input: unknown): ValidationReport {
     );
   }
 
+  const themeKeys = new Set(parsed.data.classifications.philosophicalThemes.themes.map((t) => t.key));
+  for (const c of cards) {
+    for (const k of c.philosophicalThemes) if (!themeKeys.has(k)) errors.push(`card ${c.id}: unknown theme "${k}"`);
+  }
+  if (parsed.data.classifications.philosophicalThemes.status !== 'author_classification_not_canonical') {
+    errors.push('philosophical themes must be labelled as an author classification');
+  }
+
   const questions = cards.reduce((n, c) => n + Object.keys(c.topicQuestions).length, 0);
   const cues = cards.reduce((n, c) => n + Object.keys(c.topicCues).length, 0);
   if (questions !== CELL_COUNT * TOPIC_KEYS.length) errors.push(`expected 576 questions, got ${questions}`);

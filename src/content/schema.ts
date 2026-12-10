@@ -63,8 +63,8 @@ export type SourceCellV12 = z.infer<typeof SourceCellV12>;
 
 export const VerificationStatus = z.enum(['editorial_draft', 'under_review', 'verified']);
 
-/** Normalized card used by the application. */
-export const Card = z.strictObject({
+/** Normalized card, bundle v1 shape. */
+export const CardBase = z.strictObject({
   id: z.number().int().min(1).max(CELL_COUNT),
   level: z.number().int().min(1).max(LEVEL_COUNT),
   names: z.strictObject({
@@ -85,9 +85,46 @@ export const Card = z.strictObject({
   interpretationStatus: nonEmpty,
   source: z.url(),
 });
+export type CardBase = z.infer<typeof CardBase>;
+
+/** Bundle v1 (Stage A/B): cards without classifications. Kept for the migration chain. */
+export const ContentBundleV1 = z.strictObject({
+  schemaVersion: z.literal(1),
+  contentVersion: nonEmpty,
+  boardEdition: nonEmpty,
+  verificationStatus: VerificationStatus,
+  language: z.literal('ru'),
+  migratedFrom: nonEmpty,
+  disclaimer: nonEmpty,
+  cards: z.array(CardBase),
+});
+export type ContentBundleV1 = z.infer<typeof ContentBundleV1>;
+
+export const THEME_KEY = z.string().regex(/^[a-z_]+$/);
+
+/** Source file of the author's philosophical theme classification. */
+export const ThemeClassificationSource = z.strictObject({
+  classification: z.literal('philosophical-themes'),
+  version: nonEmpty,
+  status: z.literal('author_classification_not_canonical'),
+  note: nonEmpty,
+  themes: z.array(z.strictObject({
+    key: THEME_KEY,
+    ru: nonEmpty,
+    en: nonEmpty,
+    cells: z.array(z.number().int().min(1).max(CELL_COUNT)).min(1),
+  })).min(1),
+});
+export type ThemeClassificationSource = z.infer<typeof ThemeClassificationSource>;
+
+/** Card used by the application (bundle v2). */
+export const Card = CardBase.extend({
+  /** Keys of the author's (non-canonical) philosophical themes for this cell. */
+  philosophicalThemes: z.array(THEME_KEY).min(1),
+});
 export type Card = z.infer<typeof Card>;
 
-export const CONTENT_SCHEMA_VERSION = 1;
+export const CONTENT_SCHEMA_VERSION = 2;
 
 export const ContentBundle = z.strictObject({
   schemaVersion: z.literal(CONTENT_SCHEMA_VERSION),
@@ -95,8 +132,17 @@ export const ContentBundle = z.strictObject({
   boardEdition: nonEmpty,
   verificationStatus: VerificationStatus,
   language: z.literal('ru'),
-  migratedFrom: nonEmpty,
+  /** Applied migrations, oldest first. */
+  migrations: z.array(nonEmpty).min(1),
   disclaimer: nonEmpty,
+  classifications: z.strictObject({
+    philosophicalThemes: z.strictObject({
+      version: nonEmpty,
+      status: z.literal('author_classification_not_canonical'),
+      note: nonEmpty,
+      themes: z.array(z.strictObject({ key: THEME_KEY, ru: nonEmpty, en: nonEmpty })),
+    }),
+  }),
   cards: z.array(Card),
 });
 export type ContentBundle = z.infer<typeof ContentBundle>;

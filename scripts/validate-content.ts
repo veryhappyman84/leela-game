@@ -6,10 +6,10 @@ import { readFileSync, existsSync } from 'node:fs';
 import { migrateSource } from '../src/content/migrations';
 import { validateBundle } from '../src/content/validate';
 import { validateBoardRules } from '../src/domain/boardRules';
-import { GENERATED_BUNDLE, SOURCE_BOARD, SOURCE_CELLS } from './content-paths';
+import { GENERATED_BUNDLE, SOURCE_BOARD, SOURCE_CELLS, SOURCE_THEMES } from './content-paths';
 
 let failed = false;
-const bundle = migrateSource(JSON.parse(readFileSync(SOURCE_CELLS, 'utf8')));
+const bundle = migrateSource(JSON.parse(readFileSync(SOURCE_CELLS, 'utf8')), JSON.parse(readFileSync(SOURCE_THEMES, 'utf8')));
 const report = validateBundle(bundle);
 console.log('Content:', JSON.stringify(report.stats));
 for (const w of report.warnings) console.warn(`warning: ${w}`);

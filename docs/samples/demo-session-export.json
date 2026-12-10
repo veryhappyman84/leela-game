@@ -1,0 +1,1922 @@
+{
+  "format": "leela-ai-export",
+  "formatVersion": 2,
+  "exportedAt": "2026-01-01T10:37:00.000Z",
+  "appVersion": "0.3.0",
+  "contentVersion": "1.2-draft",
+  "sessions": [
+    {
+      "id": "id-1",
+      "title": "Демо: групповая игра",
+      "mode": "group",
+      "boardEdition": "johari-72-unverified",
+      "rulesVersion": "draft-1.2-partial",
+      "contentVersion": "1.2-draft",
+      "createdAt": "2026-01-01T10:00:00.000Z",
+      "startedAt": "2026-01-01T10:00:00.000Z",
+      "endedAt": "2026-01-01T10:37:00.000Z",
+      "status": "ended_early",
+      "facilitatorId": "local-facilitator",
+      "participantIds": [
+        "id-2",
+        "id-3"
+      ],
+      "pauseIntervals": [
+        {
+          "start": "2026-01-01T10:16:00.000Z",
+          "end": "2026-01-01T10:26:00.000Z"
+        }
+      ],
+      "revision": 23
+    }
+  ],
+  "participants": [
+    {
+      "id": "id-2",
+      "sessionId": "id-1",
+      "displayName": "Анна (демо)",
+      "initialIntent": "Понять, куда двигаться в профессии",
+      "intentCategory": "career",
+      "initialRatings": {
+        "intentClarity": 3,
+        "innerPeace": 4,
+        "emotionalBalance": null,
+        "selfUnderstanding": null,
+        "lifeDirection": 3,
+        "innerConfidence": null,
+        "readinessForChange": 6
+      },
+      "finalIntent": "Выбрать одно направление и проверить его за месяц",
+      "finalRatings": {
+        "intentClarity": 7,
+        "innerPeace": 6,
+        "emotionalBalance": null,
+        "selfUnderstanding": null,
+        "lifeDirection": 6,
+        "innerConfidence": 5,
+        "readinessForChange": null
+      },
+      "answerStatus": "answered",
+      "insights": "Мне важнее право выбирать, чем «правильная» профессия.",
+      "intendedAction": "За месяц пройти пробный проект в выбранном направлении.",
+      "consentAI": false,
+      "consentSharing": false,
+      "allowReportExport": true
+    },
+    {
+      "id": "id-3",
+      "sessionId": "id-1",
+      "displayName": "Борис (демо)",
+      "initialIntent": "Наладить отношения с братом",
+      "intentCategory": "relationships",
+      "initialRatings": {
+        "intentClarity": null,
+        "innerPeace": null,
+        "emotionalBalance": null,
+        "selfUnderstanding": null,
+        "lifeDirection": null,
+        "innerConfidence": null,
+        "readinessForChange": null
+      },
+      "finalIntent": null,
+      "finalRatings": {
+        "intentClarity": null,
+        "innerPeace": null,
+        "emotionalBalance": null,
+        "selfUnderstanding": null,
+        "lifeDirection": null,
+        "innerConfidence": null,
+        "readinessForChange": null
+      },
+      "answerStatus": "pending",
+      "insights": "",
+      "intendedAction": "",
+      "consentAI": false,
+      "consentSharing": false,
+      "allowReportExport": false
+    }
+  ],
+  "events": [
+    {
+      "id": "id-12",
+      "sessionId": "id-1",
+      "participantId": "id-3",
+      "sequence": 5,
+      "timestampUTC": "2026-01-01T10:08:00.000Z",
+      "type": "roll",
+      "dice": 3,
+      "fromCell": 6,
+      "landedCell": 9,
+      "finalCell": 9,
+      "transitionType": "move",
+      "source": "manual",
+      "manualOverride": false,
+      "supersedesEventId": null,
+      "ruleVersion": "draft-1.2-partial",
+      "durationMs": 240000,
+      "comment": ""
+    },
+    {
+      "id": "id-14",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "sequence": 6,
+      "timestampUTC": "2026-01-01T10:09:00.000Z",
+      "type": "roll",
+      "dice": 5,
+      "fromCell": 6,
+      "landedCell": 11,
+      "finalCell": 11,
+      "transitionType": "move",
+      "source": "manual",
+      "manualOverride": false,
+      "supersedesEventId": null,
+      "ruleVersion": "draft-1.2-partial",
+      "durationMs": 60000,
+      "comment": ""
+    },
+    {
+      "id": "id-15",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "sequence": 7,
+      "timestampUTC": "2026-01-01T10:10:00.000Z",
+      "type": "void",
+      "dice": null,
+      "fromCell": null,
+      "landedCell": null,
+      "finalCell": null,
+      "transitionType": null,
+      "source": "manual",
+      "manualOverride": true,
+      "supersedesEventId": "id-14",
+      "ruleVersion": "draft-1.2-partial",
+      "durationMs": 60000,
+      "comment": "ошибка ввода: на кубике 3"
+    },
+    {
+      "id": "id-16",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "sequence": 8,
+      "timestampUTC": "2026-01-01T10:10:00.000Z",
+      "type": "roll",
+      "dice": 3,
+      "fromCell": 6,
+      "landedCell": 9,
+      "finalCell": 9,
+      "transitionType": "move",
+      "source": "manual",
+      "manualOverride": false,
+      "supersedesEventId": null,
+      "ruleVersion": "draft-1.2-partial",
+      "durationMs": 0,
+      "comment": ""
+    },
+    {
+      "id": "id-17",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "sequence": 9,
+      "timestampUTC": "2026-01-01T10:16:00.000Z",
+      "type": "intent_updated",
+      "dice": null,
+      "fromCell": null,
+      "landedCell": null,
+      "finalCell": null,
+      "transitionType": null,
+      "source": "manual",
+      "manualOverride": false,
+      "supersedesEventId": null,
+      "ruleVersion": "draft-1.2-partial",
+      "durationMs": 360000,
+      "comment": ""
+    },
+    {
+      "id": "id-19",
+      "sessionId": "id-1",
+      "participantId": null,
+      "sequence": 10,
+      "timestampUTC": "2026-01-01T10:16:00.000Z",
+      "type": "session_paused",
+      "dice": null,
+      "fromCell": null,
+      "landedCell": null,
+      "finalCell": null,
+      "transitionType": null,
+      "source": "manual",
+      "manualOverride": false,
+      "supersedesEventId": null,
+      "ruleVersion": "draft-1.2-partial",
+      "durationMs": 0,
+      "comment": ""
+    },
+    {
+      "id": "id-20",
+      "sessionId": "id-1",
+      "participantId": null,
+      "sequence": 11,
+      "timestampUTC": "2026-01-01T10:26:00.000Z",
+      "type": "session_resumed",
+      "dice": null,
+      "fromCell": null,
+      "landedCell": null,
+      "finalCell": null,
+      "transitionType": null,
+      "source": "manual",
+      "manualOverride": false,
+      "supersedesEventId": null,
+      "ruleVersion": "draft-1.2-partial",
+      "durationMs": 0,
+      "comment": ""
+    },
+    {
+      "id": "id-21",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "sequence": 12,
+      "timestampUTC": "2026-01-01T10:27:00.000Z",
+      "type": "cell_recorded",
+      "dice": null,
+      "fromCell": 9,
+      "landedCell": 50,
+      "finalCell": 50,
+      "transitionType": "manual_position",
+      "source": "manual",
+      "manualOverride": true,
+      "supersedesEventId": null,
+      "ruleVersion": "draft-1.2-partial",
+      "durationMs": 60000,
+      "comment": "перенос по физическому полю"
+    },
+    {
+      "id": "id-22",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "sequence": 13,
+      "timestampUTC": "2026-01-01T10:29:00.000Z",
+      "type": "roll",
+      "dice": 4,
+      "fromCell": 50,
+      "landedCell": 54,
+      "finalCell": 68,
+      "transitionType": "arrow",
+      "source": "manual",
+      "manualOverride": false,
+      "supersedesEventId": null,
+      "ruleVersion": "draft-1.2-partial",
+      "durationMs": 120000,
+      "comment": ""
+    },
+    {
+      "id": "id-25",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "sequence": 14,
+      "timestampUTC": "2026-01-01T10:34:00.000Z",
+      "type": "intent_finalized",
+      "dice": null,
+      "fromCell": null,
+      "landedCell": null,
+      "finalCell": null,
+      "transitionType": null,
+      "source": "manual",
+      "manualOverride": false,
+      "supersedesEventId": null,
+      "ruleVersion": "draft-1.2-partial",
+      "durationMs": 300000,
+      "comment": ""
+    },
+    {
+      "id": "id-27",
+      "sessionId": "id-1",
+      "participantId": null,
+      "sequence": 15,
+      "timestampUTC": "2026-01-01T10:37:00.000Z",
+      "type": "session_ended",
+      "dice": null,
+      "fromCell": null,
+      "landedCell": null,
+      "finalCell": null,
+      "transitionType": null,
+      "source": "manual",
+      "manualOverride": false,
+      "supersedesEventId": null,
+      "ruleVersion": "draft-1.2-partial",
+      "durationMs": 180000,
+      "comment": ""
+    },
+    {
+      "id": "id-4",
+      "sessionId": "id-1",
+      "participantId": null,
+      "sequence": 1,
+      "timestampUTC": "2026-01-01T10:00:00.000Z",
+      "type": "session_started",
+      "dice": null,
+      "fromCell": null,
+      "landedCell": null,
+      "finalCell": null,
+      "transitionType": null,
+      "source": "manual",
+      "manualOverride": false,
+      "supersedesEventId": null,
+      "ruleVersion": "draft-1.2-partial",
+      "durationMs": null,
+      "comment": ""
+    },
+    {
+      "id": "id-5",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "sequence": 2,
+      "timestampUTC": "2026-01-01T10:02:00.000Z",
+      "type": "roll",
+      "dice": 4,
+      "fromCell": null,
+      "landedCell": null,
+      "finalCell": null,
+      "transitionType": "blocked_entry",
+      "source": "manual",
+      "manualOverride": false,
+      "supersedesEventId": null,
+      "ruleVersion": "draft-1.2-partial",
+      "durationMs": 120000,
+      "comment": ""
+    },
+    {
+      "id": "id-6",
+      "sessionId": "id-1",
+      "participantId": "id-3",
+      "sequence": 3,
+      "timestampUTC": "2026-01-01T10:03:00.000Z",
+      "type": "roll",
+      "dice": 6,
+      "fromCell": null,
+      "landedCell": 6,
+      "finalCell": 6,
+      "transitionType": "entry",
+      "source": "manual",
+      "manualOverride": false,
+      "supersedesEventId": null,
+      "ruleVersion": "draft-1.2-partial",
+      "durationMs": 60000,
+      "comment": ""
+    },
+    {
+      "id": "id-7",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "sequence": 4,
+      "timestampUTC": "2026-01-01T10:04:00.000Z",
+      "type": "roll",
+      "dice": 6,
+      "fromCell": null,
+      "landedCell": 6,
+      "finalCell": 6,
+      "transitionType": "entry",
+      "source": "manual",
+      "manualOverride": false,
+      "supersedesEventId": null,
+      "ruleVersion": "draft-1.2-partial",
+      "durationMs": 60000,
+      "comment": ""
+    }
+  ],
+  "reflections": [
+    {
+      "id": "id-10",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "eventId": "id-7",
+      "authorRole": "player",
+      "authorId": "id-2",
+      "text": "Личное: боюсь разочаровать родителей.",
+      "visibility": "private",
+      "permissions": {
+        "participantReport": "default",
+        "facilitatorReport": "default",
+        "ai": "default",
+        "pdf": "default"
+      },
+      "permissionsUpdatedAt": null,
+      "createdAt": "2026-01-01T10:08:00.000Z"
+    },
+    {
+      "id": "id-11",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "eventId": "id-7",
+      "authorRole": "facilitator",
+      "authorId": "local-facilitator",
+      "text": "Анна долго молчала перед ответом; предложить вернуться к теме страха.",
+      "visibility": "facilitator",
+      "permissions": {
+        "participantReport": "default",
+        "facilitatorReport": "default",
+        "ai": "default",
+        "pdf": "default"
+      },
+      "permissionsUpdatedAt": null,
+      "createdAt": "2026-01-01T10:08:00.000Z"
+    },
+    {
+      "id": "id-13",
+      "sessionId": "id-1",
+      "participantId": "id-3",
+      "eventId": null,
+      "authorRole": "player",
+      "authorId": "id-3",
+      "text": "Борис: брат не звонит уже год.",
+      "visibility": "group",
+      "permissions": {
+        "participantReport": "default",
+        "facilitatorReport": "default",
+        "ai": "default",
+        "pdf": "default"
+      },
+      "permissionsUpdatedAt": null,
+      "createdAt": "2026-01-01T10:09:00.000Z"
+    },
+    {
+      "id": "id-24",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "eventId": "id-22",
+      "authorRole": "facilitator",
+      "authorId": "local-facilitator",
+      "text": "Стрела 54→68: обсудили преданность делу как выбор, а не долг.",
+      "visibility": "participant",
+      "permissions": {
+        "participantReport": "default",
+        "facilitatorReport": "default",
+        "ai": "default",
+        "pdf": "default"
+      },
+      "permissionsUpdatedAt": null,
+      "createdAt": "2026-01-01T10:34:00.000Z"
+    },
+    {
+      "id": "id-9",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "eventId": "id-7",
+      "authorRole": "player",
+      "authorId": "id-2",
+      "text": "Чувствую, что начинаю заново — как будто первый день на новой работе.",
+      "visibility": "group",
+      "permissions": {
+        "participantReport": "default",
+        "facilitatorReport": "default",
+        "ai": "default",
+        "pdf": "default"
+      },
+      "permissionsUpdatedAt": null,
+      "createdAt": "2026-01-01T10:08:00.000Z"
+    }
+  ],
+  "intents": [
+    {
+      "id": "id-18",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "kind": "intermediate",
+      "eventId": "id-17",
+      "createdAt": "2026-01-01T10:16:00.000Z",
+      "moveNumber": 3,
+      "currentCell": 9,
+      "previousIntent": "Понять, куда двигаться в профессии",
+      "newIntent": "Понять, чего я сама хочу от работы, а не чего ждут другие",
+      "reason": "увидела, что запрос был про чужие ожидания",
+      "insight": "дело не в выборе профессии, а в праве выбирать",
+      "facilitatorComment": "Важный поворот после клетки 9",
+      "confirmedByParticipant": true
+    },
+    {
+      "id": "id-26",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "kind": "final",
+      "eventId": "id-25",
+      "createdAt": "2026-01-01T10:34:00.000Z",
+      "moveNumber": 5,
+      "currentCell": 68,
+      "previousIntent": "Понять, чего я сама хочу от работы, а не чего ждут другие",
+      "newIntent": "Выбрать одно направление и проверить его за месяц",
+      "reason": "",
+      "insight": "",
+      "facilitatorComment": "",
+      "confirmedByParticipant": true
+    }
+  ],
+  "discussions": [
+    {
+      "id": "id-23",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "eventId": "id-22",
+      "topics": [
+        "spirituality"
+      ],
+      "confirmedAt": "2026-01-01T10:34:00.000Z"
+    },
+    {
+      "id": "id-8",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "eventId": "id-7",
+      "topics": [
+        "career",
+        "emotions"
+      ],
+      "confirmedAt": "2026-01-01T10:08:00.000Z"
+    }
+  ],
+  "reports": [
+    {
+      "id": "id-28",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "audience": "participant",
+      "versionNumber": 1,
+      "generator": "local-deterministic",
+      "generatorVersion": "local-report/1.0",
+      "model": "none",
+      "promptVersion": "none",
+      "sessionRevision": 23,
+      "inputHash": "41c516d5e3138adaf8148e32acd86d4eaffa1c27727d3fce1a1943a6fdc3816b",
+      "contentVersion": "1.2-draft",
+      "classificationVersion": "1.0",
+      "rulesVersion": "draft-1.2-partial",
+      "createdAt": "2026-01-01T10:37:00.000Z",
+      "status": "draft",
+      "finalizedAt": null,
+      "completeness": "complete",
+      "structuredOutput": {
+        "schema": "leela-local-report",
+        "schemaVersion": 1,
+        "kind": "deterministic_summary",
+        "aiGenerated": false,
+        "locale": "ru",
+        "context": {
+          "generatorVersion": "local-report/1.0",
+          "audience": "participant",
+          "session": {
+            "id": "id-1",
+            "title": "Демо: групповая игра",
+            "mode": "group",
+            "status": "ended_early",
+            "createdAt": "2026-01-01T10:00:00.000Z",
+            "startedAt": "2026-01-01T10:00:00.000Z",
+            "endedAt": "2026-01-01T10:37:00.000Z",
+            "boardEdition": "johari-72-unverified",
+            "rulesVersion": "draft-1.2-partial",
+            "contentVersion": "1.2-draft",
+            "participantCount": 2
+          },
+          "participant": {
+            "id": "id-2",
+            "displayName": "Анна (демо)",
+            "initialIntent": "Понять, куда двигаться в профессии",
+            "intentCategory": "career",
+            "finalIntent": "Выбрать одно направление и проверить его за месяц",
+            "insights": "Мне важнее право выбирать, чем «правильная» профессия.",
+            "intendedAction": "За месяц пройти пробный проект в выбранном направлении.",
+            "consent": {
+              "externalLLM": false,
+              "sharing": false,
+              "reportExport": true
+            }
+          },
+          "completeness": "complete",
+          "steps": [
+            {
+              "eventId": "id-5",
+              "sequence": 2,
+              "dice": 4,
+              "transitionType": "blocked_entry",
+              "fromCell": null,
+              "landedCell": null,
+              "finalCell": null,
+              "cells": [],
+              "manualOverride": false,
+              "timestampUTC": "2026-01-01T10:02:00.000Z",
+              "symbolicCells": [],
+              "gameplayCells": [],
+              "transitionStatus": "no_move",
+              "discussionTopics": [],
+              "dwellMs": 120000
+            },
+            {
+              "eventId": "id-7",
+              "sequence": 4,
+              "dice": 6,
+              "transitionType": "entry",
+              "fromCell": null,
+              "landedCell": 6,
+              "finalCell": 6,
+              "cells": [
+                1,
+                6
+              ],
+              "manualOverride": false,
+              "timestampUTC": "2026-01-01T10:04:00.000Z",
+              "symbolicCells": [
+                1
+              ],
+              "gameplayCells": [
+                6
+              ],
+              "transitionStatus": "none",
+              "discussionTopics": [
+                "career",
+                "emotions"
+              ],
+              "dwellMs": 360000
+            },
+            {
+              "eventId": "id-16",
+              "sequence": 8,
+              "dice": 3,
+              "transitionType": "move",
+              "fromCell": 6,
+              "landedCell": 9,
+              "finalCell": 9,
+              "cells": [
+                9
+              ],
+              "manualOverride": false,
+              "timestampUTC": "2026-01-01T10:10:00.000Z",
+              "symbolicCells": [],
+              "gameplayCells": [
+                9
+              ],
+              "transitionStatus": "none",
+              "discussionTopics": [],
+              "dwellMs": 420000
+            },
+            {
+              "eventId": "id-21",
+              "sequence": 12,
+              "dice": null,
+              "transitionType": "manual_position",
+              "fromCell": 9,
+              "landedCell": 50,
+              "finalCell": 50,
+              "cells": [
+                50
+              ],
+              "manualOverride": true,
+              "timestampUTC": "2026-01-01T10:27:00.000Z",
+              "symbolicCells": [],
+              "gameplayCells": [
+                50
+              ],
+              "transitionStatus": "manual_position",
+              "discussionTopics": [],
+              "dwellMs": 120000
+            },
+            {
+              "eventId": "id-22",
+              "sequence": 13,
+              "dice": 4,
+              "transitionType": "arrow",
+              "fromCell": 50,
+              "landedCell": 54,
+              "finalCell": 68,
+              "cells": [
+                54,
+                68
+              ],
+              "manualOverride": false,
+              "timestampUTC": "2026-01-01T10:29:00.000Z",
+              "symbolicCells": [],
+              "gameplayCells": [
+                54,
+                68
+              ],
+              "transitionStatus": "confirmed",
+              "discussionTopics": [
+                "spirituality"
+              ],
+              "dwellMs": 480000
+            }
+          ],
+          "cancelled": [
+            {
+              "eventId": "id-14",
+              "sequence": 6,
+              "at": "2026-01-01T10:09:00.000Z",
+              "voidEventId": "id-15"
+            }
+          ],
+          "lifecycle": [
+            {
+              "eventId": "id-4",
+              "sequence": 1,
+              "at": "2026-01-01T10:00:00.000Z",
+              "type": "session_started"
+            },
+            {
+              "eventId": "id-19",
+              "sequence": 10,
+              "at": "2026-01-01T10:16:00.000Z",
+              "type": "session_paused"
+            },
+            {
+              "eventId": "id-20",
+              "sequence": 11,
+              "at": "2026-01-01T10:26:00.000Z",
+              "type": "session_resumed"
+            },
+            {
+              "eventId": "id-27",
+              "sequence": 15,
+              "at": "2026-01-01T10:37:00.000Z",
+              "type": "session_ended"
+            }
+          ],
+          "intents": [
+            {
+              "id": "id-18",
+              "eventId": "id-17",
+              "kind": "intermediate",
+              "at": "2026-01-01T10:16:00.000Z",
+              "moveNumber": 3,
+              "cell": 9,
+              "previous": "Понять, куда двигаться в профессии",
+              "next": "Понять, чего я сама хочу от работы, а не чего ждут другие",
+              "reason": "увидела, что запрос был про чужие ожидания",
+              "insight": "дело не в выборе профессии, а в праве выбирать",
+              "facilitatorComment": null
+            },
+            {
+              "id": "id-26",
+              "eventId": "id-25",
+              "kind": "final",
+              "at": "2026-01-01T10:34:00.000Z",
+              "moveNumber": 5,
+              "cell": 68,
+              "previous": "Понять, чего я сама хочу от работы, а не чего ждут другие",
+              "next": "Выбрать одно направление и проверить его за месяц",
+              "reason": "",
+              "insight": "",
+              "facilitatorComment": null
+            }
+          ],
+          "notes": [
+            {
+              "id": "id-9",
+              "eventId": "id-7",
+              "sequence": 4,
+              "authorRole": "player",
+              "text": "Чувствую, что начинаю заново — как будто первый день на новой работе.",
+              "visibility": "group",
+              "createdAt": "2026-01-01T10:08:00.000Z",
+              "aiAllowed": true,
+              "pdfAllowed": true
+            },
+            {
+              "id": "id-24",
+              "eventId": "id-22",
+              "sequence": 13,
+              "authorRole": "facilitator",
+              "text": "Стрела 54→68: обсудили преданность делу как выбор, а не долг.",
+              "visibility": "participant",
+              "createdAt": "2026-01-01T10:34:00.000Z",
+              "aiAllowed": true,
+              "pdfAllowed": true
+            }
+          ],
+          "visitedCards": [
+            {
+              "id": 1,
+              "devanagari": "जन्म",
+              "iast": "Janma",
+              "ru": "Рождение",
+              "level": 1,
+              "philosophicalThemes": [
+                "identity_illusion"
+              ],
+              "coreMeaning": "Начало индивидуального опыта",
+              "reflectionQuestion": "Что начинается заново?",
+              "topics": [
+                {
+                  "topic": "career",
+                  "question": "Как тема «Рождение» (начало индивидуального опыта) может быть связана с работой и самореализацией? Что начинается заново?",
+                  "cue": "роль новичка и обучение",
+                  "source": "intent"
+                }
+              ],
+              "visits": 0,
+              "symbolicOnly": true,
+              "verificationStatus": "editorial_draft"
+            },
+            {
+              "id": 6,
+              "devanagari": "मोह",
+              "iast": "Moha",
+              "ru": "Заблуждение",
+              "level": 1,
+              "philosophicalThemes": [
+                "identity_illusion"
+              ],
+              "coreMeaning": "Привязанность и помрачение понимания",
+              "reflectionQuestion": "Что трудно отпустить?",
+              "topics": [
+                {
+                  "topic": "career",
+                  "question": "Как тема «Заблуждение» (привязанность и помрачение понимания) может быть связана с работой и самореализацией? Что трудно отпустить?",
+                  "cue": "страх утраты статуса",
+                  "source": "intent"
+                },
+                {
+                  "topic": "emotions",
+                  "question": "Как тема «Заблуждение» (привязанность и помрачение понимания) может быть связана с эмоциональным опытом? Что трудно отпустить?",
+                  "cue": "чувство не равно личности",
+                  "source": "discussion"
+                }
+              ],
+              "visits": 1,
+              "symbolicOnly": false,
+              "verificationStatus": "editorial_draft"
+            },
+            {
+              "id": 9,
+              "devanagari": "कामलोक",
+              "iast": "Kāmaloka",
+              "ru": "Чувственный план",
+              "level": 1,
+              "philosophicalThemes": [
+                "desire_obstacles"
+              ],
+              "coreMeaning": "Желания и чувственное удовольствие",
+              "reflectionQuestion": "Как желание влияет на выбор?",
+              "topics": [
+                {
+                  "topic": "career",
+                  "question": "Как тема «Чувственный план» (желания и чувственное удовольствие) может быть связана с работой и самореализацией? Как желание влияет на выбор?",
+                  "cue": "мотивация за пределами награды",
+                  "source": "intent"
+                }
+              ],
+              "visits": 1,
+              "symbolicOnly": false,
+              "verificationStatus": "editorial_draft"
+            },
+            {
+              "id": 50,
+              "devanagari": "तपोलोक",
+              "iast": "Tapoloka",
+              "ru": "План аскезы",
+              "level": 6,
+              "philosophicalThemes": [
+                "knowledge_discipline"
+              ],
+              "coreMeaning": "Дисциплина и усилие",
+              "reflectionQuestion": "Какое усилие имеет смысл?",
+              "topics": [
+                {
+                  "topic": "career",
+                  "question": "Как тема «План аскезы» (дисциплина и усилие) может быть связана с работой и самореализацией? Какое усилие имеет смысл?",
+                  "cue": "регулярная практика навыка",
+                  "source": "intent"
+                }
+              ],
+              "visits": 1,
+              "symbolicOnly": false,
+              "verificationStatus": "editorial_draft"
+            },
+            {
+              "id": 54,
+              "devanagari": "भक्तिलोक",
+              "iast": "Bhaktiloka",
+              "ru": "Преданность",
+              "level": 6,
+              "philosophicalThemes": [
+                "knowledge_discipline"
+              ],
+              "coreMeaning": "Любовь и посвящение высшему смыслу",
+              "reflectionQuestion": "Чему ты предан?",
+              "topics": [
+                {
+                  "topic": "career",
+                  "question": "Как тема «Преданность» (любовь и посвящение высшему смыслу) может быть связана с работой и самореализацией? Чему ты предан?",
+                  "cue": "верность миссии",
+                  "source": "intent"
+                }
+              ],
+              "visits": 1,
+              "symbolicOnly": false,
+              "verificationStatus": "editorial_draft"
+            },
+            {
+              "id": 68,
+              "devanagari": "वैकुण्ठलोक",
+              "iast": "Vaikuṇṭhaloka",
+              "ru": "Космическое сознание",
+              "level": 8,
+              "philosophicalThemes": [
+                "higher_states_liberation"
+              ],
+              "coreMeaning": "Цель игры; Вайкунтха связана с Вишну",
+              "reflectionQuestion": "Что означает целостность?",
+              "topics": [
+                {
+                  "topic": "career",
+                  "question": "Как тема «Космическое сознание» (цель игры; вайкунтха связана с вишну) может быть связана с работой и самореализацией? Что означает целостность?",
+                  "cue": "вклад за пределами статуса",
+                  "source": "intent"
+                },
+                {
+                  "topic": "spirituality",
+                  "question": "Как тема «Космическое сознание» (цель игры; вайкунтха связана с вишну) может быть связана с духовными ценностями? Что означает целостность?",
+                  "cue": "Вайкунтха в вайшнавской традиции и цель поля",
+                  "source": "discussion"
+                }
+              ],
+              "visits": 1,
+              "symbolicOnly": false,
+              "verificationStatus": "editorial_draft"
+            }
+          ],
+          "stats": {
+            "totalRolls": 4,
+            "entryAttempts": 2,
+            "failedEntryAttempts": 1,
+            "timeBeforeEntryMs": 240000,
+            "sixes": 1,
+            "diceDistribution": {
+              "1": 0,
+              "2": 0,
+              "3": 1,
+              "4": 2,
+              "5": 0,
+              "6": 1
+            },
+            "gameplayVisits": 5,
+            "symbolicEntryEvents": 1,
+            "uniqueCells": 5,
+            "repeatedVisits": 0,
+            "cellFrequency": [
+              {
+                "key": 6,
+                "count": 1
+              },
+              {
+                "key": 9,
+                "count": 1
+              },
+              {
+                "key": 50,
+                "count": 1
+              },
+              {
+                "key": 54,
+                "count": 1
+              },
+              {
+                "key": 68,
+                "count": 1
+              }
+            ],
+            "topCells": [
+              {
+                "key": 6,
+                "count": 1
+              },
+              {
+                "key": 9,
+                "count": 1
+              },
+              {
+                "key": 50,
+                "count": 1
+              },
+              {
+                "key": 54,
+                "count": 1
+              },
+              {
+                "key": 68,
+                "count": 1
+              }
+            ],
+            "confirmedSnakes": 0,
+            "confirmedArrows": 1,
+            "manualTransitions": 0,
+            "manualPositionRecords": 1,
+            "cancelledEvents": 1,
+            "ineffectiveEvents": 0,
+            "levelDistribution": {
+              "1": 2,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 2,
+              "7": 0,
+              "8": 1
+            },
+            "philosophicalThemeDistribution": {
+              "identity_illusion": 1,
+              "desire_obstacles": 1,
+              "material_sensory": 0,
+              "dharma_moral_choice": 0,
+              "harmony_vital_energy": 0,
+              "knowledge_discipline": 2,
+              "higher_states_liberation": 1,
+              "three_gunas": 0
+            },
+            "symbolicThemeDistribution": {
+              "identity_illusion": 1,
+              "desire_obstacles": 0,
+              "material_sensory": 0,
+              "dharma_moral_choice": 0,
+              "harmony_vital_energy": 0,
+              "knowledge_discipline": 0,
+              "higher_states_liberation": 0,
+              "three_gunas": 0
+            },
+            "discussionThemeDistribution": {
+              "self": 0,
+              "purpose": 0,
+              "relationships": 0,
+              "career": 1,
+              "abundance": 0,
+              "emotions": 1,
+              "spirituality": 1,
+              "decisions": 0
+            },
+            "movesWithConfirmedDiscussion": 2,
+            "highestCellAfterEntry": 68,
+            "finalPosition": 68,
+            "participantStatus": "completed",
+            "sessionStatus": "ended_early",
+            "journeyComplete": true,
+            "sessionDurationMs": 2220000,
+            "activeDurationMs": 1620000,
+            "pauseDurationMs": 600000,
+            "participantActiveMs": 1020000,
+            "intermediateIntentCount": 1,
+            "selfAssessment": [
+              {
+                "key": "intentClarity",
+                "before": 3,
+                "after": 7,
+                "diff": 4
+              },
+              {
+                "key": "innerPeace",
+                "before": 4,
+                "after": 6,
+                "diff": 2
+              },
+              {
+                "key": "emotionalBalance",
+                "before": null,
+                "after": null,
+                "diff": null
+              },
+              {
+                "key": "selfUnderstanding",
+                "before": null,
+                "after": null,
+                "diff": null
+              },
+              {
+                "key": "lifeDirection",
+                "before": 3,
+                "after": 6,
+                "diff": 3
+              },
+              {
+                "key": "innerConfidence",
+                "before": null,
+                "after": 5,
+                "diff": null
+              },
+              {
+                "key": "readinessForChange",
+                "before": 6,
+                "after": null,
+                "diff": null
+              }
+            ],
+            "measuredAt": "2026-01-01T10:37:00.000Z"
+          },
+          "patterns": {
+            "repeatedCells": [],
+            "repeatedTransitions": [],
+            "recurringThemes": [
+              {
+                "theme": "knowledge_discipline",
+                "count": 2,
+                "share": 0.4
+              }
+            ],
+            "frequentLevels": [
+              {
+                "level": 1,
+                "count": 2,
+                "share": 0.4
+              },
+              {
+                "level": 6,
+                "count": 2,
+                "share": 0.4
+              }
+            ],
+            "longestDwells": [
+              {
+                "eventId": "id-22",
+                "sequence": 13,
+                "cell": 68,
+                "dwellMs": 480000
+              },
+              {
+                "eventId": "id-16",
+                "sequence": 8,
+                "cell": 9,
+                "dwellMs": 420000
+              },
+              {
+                "eventId": "id-7",
+                "sequence": 4,
+                "cell": 6,
+                "dwellMs": 360000
+              }
+            ],
+            "intentChanges": [
+              {
+                "kind": "intermediate",
+                "moveNumber": 3,
+                "cell": 9,
+                "from": "Понять, куда двигаться в профессии",
+                "to": "Понять, чего я сама хочу от работы, а не чего ждут другие",
+                "at": "2026-01-01T10:16:00.000Z",
+                "reason": "увидела, что запрос был про чужие ожидания"
+              },
+              {
+                "kind": "final",
+                "moveNumber": 5,
+                "cell": 68,
+                "from": "Понять, чего я сама хочу от работы, а не чего ждут другие",
+                "to": "Выбрать одно направление и проверить его за месяц",
+                "at": "2026-01-01T10:34:00.000Z",
+                "reason": ""
+              }
+            ]
+          },
+          "content": {
+            "contentVersion": "1.2-draft",
+            "verificationStatus": "editorial_draft",
+            "classificationVersion": "1.0",
+            "classificationStatus": "author_classification_not_canonical",
+            "themes": [
+              {
+                "key": "identity_illusion",
+                "ru": "Идентичность и иллюзия"
+              },
+              {
+                "key": "desire_obstacles",
+                "ru": "Желания и внутренние препятствия"
+              },
+              {
+                "key": "material_sensory",
+                "ru": "Материальный и чувственный опыт"
+              },
+              {
+                "key": "dharma_moral_choice",
+                "ru": "Дхарма и нравственный выбор"
+              },
+              {
+                "key": "harmony_vital_energy",
+                "ru": "Гармония и жизненная энергия"
+              },
+              {
+                "key": "knowledge_discipline",
+                "ru": "Знание и духовная дисциплина"
+              },
+              {
+                "key": "higher_states_liberation",
+                "ru": "Высшие состояния и освобождение"
+              },
+              {
+                "key": "three_gunas",
+                "ru": "Три гуны"
+              }
+            ],
+            "rulesStatus": "incomplete",
+            "disclaimer": "Редакционный черновик. Карточки, вопросы и тематические подсказки — авторский текст, а не перевод книги Х. Джохари и не проверенный исторический комментарий. Ожидает исторической и лингвистической проверки."
+          },
+          "missing": [
+            "historicalContext"
+          ]
+        }
+      },
+      "facilitatorEdits": []
+    },
+    {
+      "id": "id-29",
+      "sessionId": "id-1",
+      "participantId": "id-2",
+      "audience": "facilitator",
+      "versionNumber": 1,
+      "generator": "local-deterministic",
+      "generatorVersion": "local-report/1.0",
+      "model": "none",
+      "promptVersion": "none",
+      "sessionRevision": 23,
+      "inputHash": "e745b9588a0140128a0e8e4b3d1f9ab3389ee4815eec789aa28e685e90c6ddfb",
+      "contentVersion": "1.2-draft",
+      "classificationVersion": "1.0",
+      "rulesVersion": "draft-1.2-partial",
+      "createdAt": "2026-01-01T10:37:00.000Z",
+      "status": "draft",
+      "finalizedAt": null,
+      "completeness": "complete",
+      "structuredOutput": {
+        "schema": "leela-local-report",
+        "schemaVersion": 1,
+        "kind": "deterministic_summary",
+        "aiGenerated": false,
+        "locale": "ru",
+        "context": {
+          "generatorVersion": "local-report/1.0",
+          "audience": "facilitator",
+          "session": {
+            "id": "id-1",
+            "title": "Демо: групповая игра",
+            "mode": "group",
+            "status": "ended_early",
+            "createdAt": "2026-01-01T10:00:00.000Z",
+            "startedAt": "2026-01-01T10:00:00.000Z",
+            "endedAt": "2026-01-01T10:37:00.000Z",
+            "boardEdition": "johari-72-unverified",
+            "rulesVersion": "draft-1.2-partial",
+            "contentVersion": "1.2-draft",
+            "participantCount": 2
+          },
+          "participant": {
+            "id": "id-2",
+            "displayName": "Анна (демо)",
+            "initialIntent": "Понять, куда двигаться в профессии",
+            "intentCategory": "career",
+            "finalIntent": "Выбрать одно направление и проверить его за месяц",
+            "insights": "Мне важнее право выбирать, чем «правильная» профессия.",
+            "intendedAction": "За месяц пройти пробный проект в выбранном направлении.",
+            "consent": {
+              "externalLLM": false,
+              "sharing": false,
+              "reportExport": true
+            }
+          },
+          "completeness": "complete",
+          "steps": [
+            {
+              "eventId": "id-5",
+              "sequence": 2,
+              "dice": 4,
+              "transitionType": "blocked_entry",
+              "fromCell": null,
+              "landedCell": null,
+              "finalCell": null,
+              "cells": [],
+              "manualOverride": false,
+              "timestampUTC": "2026-01-01T10:02:00.000Z",
+              "symbolicCells": [],
+              "gameplayCells": [],
+              "transitionStatus": "no_move",
+              "discussionTopics": [],
+              "dwellMs": 120000
+            },
+            {
+              "eventId": "id-7",
+              "sequence": 4,
+              "dice": 6,
+              "transitionType": "entry",
+              "fromCell": null,
+              "landedCell": 6,
+              "finalCell": 6,
+              "cells": [
+                1,
+                6
+              ],
+              "manualOverride": false,
+              "timestampUTC": "2026-01-01T10:04:00.000Z",
+              "symbolicCells": [
+                1
+              ],
+              "gameplayCells": [
+                6
+              ],
+              "transitionStatus": "none",
+              "discussionTopics": [
+                "career",
+                "emotions"
+              ],
+              "dwellMs": 360000
+            },
+            {
+              "eventId": "id-16",
+              "sequence": 8,
+              "dice": 3,
+              "transitionType": "move",
+              "fromCell": 6,
+              "landedCell": 9,
+              "finalCell": 9,
+              "cells": [
+                9
+              ],
+              "manualOverride": false,
+              "timestampUTC": "2026-01-01T10:10:00.000Z",
+              "symbolicCells": [],
+              "gameplayCells": [
+                9
+              ],
+              "transitionStatus": "none",
+              "discussionTopics": [],
+              "dwellMs": 420000
+            },
+            {
+              "eventId": "id-21",
+              "sequence": 12,
+              "dice": null,
+              "transitionType": "manual_position",
+              "fromCell": 9,
+              "landedCell": 50,
+              "finalCell": 50,
+              "cells": [
+                50
+              ],
+              "manualOverride": true,
+              "timestampUTC": "2026-01-01T10:27:00.000Z",
+              "symbolicCells": [],
+              "gameplayCells": [
+                50
+              ],
+              "transitionStatus": "manual_position",
+              "discussionTopics": [],
+              "dwellMs": 120000
+            },
+            {
+              "eventId": "id-22",
+              "sequence": 13,
+              "dice": 4,
+              "transitionType": "arrow",
+              "fromCell": 50,
+              "landedCell": 54,
+              "finalCell": 68,
+              "cells": [
+                54,
+                68
+              ],
+              "manualOverride": false,
+              "timestampUTC": "2026-01-01T10:29:00.000Z",
+              "symbolicCells": [],
+              "gameplayCells": [
+                54,
+                68
+              ],
+              "transitionStatus": "confirmed",
+              "discussionTopics": [
+                "spirituality"
+              ],
+              "dwellMs": 480000
+            }
+          ],
+          "cancelled": [
+            {
+              "eventId": "id-14",
+              "sequence": 6,
+              "at": "2026-01-01T10:09:00.000Z",
+              "voidEventId": "id-15"
+            }
+          ],
+          "lifecycle": [
+            {
+              "eventId": "id-4",
+              "sequence": 1,
+              "at": "2026-01-01T10:00:00.000Z",
+              "type": "session_started"
+            },
+            {
+              "eventId": "id-19",
+              "sequence": 10,
+              "at": "2026-01-01T10:16:00.000Z",
+              "type": "session_paused"
+            },
+            {
+              "eventId": "id-20",
+              "sequence": 11,
+              "at": "2026-01-01T10:26:00.000Z",
+              "type": "session_resumed"
+            },
+            {
+              "eventId": "id-27",
+              "sequence": 15,
+              "at": "2026-01-01T10:37:00.000Z",
+              "type": "session_ended"
+            }
+          ],
+          "intents": [
+            {
+              "id": "id-18",
+              "eventId": "id-17",
+              "kind": "intermediate",
+              "at": "2026-01-01T10:16:00.000Z",
+              "moveNumber": 3,
+              "cell": 9,
+              "previous": "Понять, куда двигаться в профессии",
+              "next": "Понять, чего я сама хочу от работы, а не чего ждут другие",
+              "reason": "увидела, что запрос был про чужие ожидания",
+              "insight": "дело не в выборе профессии, а в праве выбирать",
+              "facilitatorComment": "Важный поворот после клетки 9"
+            },
+            {
+              "id": "id-26",
+              "eventId": "id-25",
+              "kind": "final",
+              "at": "2026-01-01T10:34:00.000Z",
+              "moveNumber": 5,
+              "cell": 68,
+              "previous": "Понять, чего я сама хочу от работы, а не чего ждут другие",
+              "next": "Выбрать одно направление и проверить его за месяц",
+              "reason": "",
+              "insight": "",
+              "facilitatorComment": ""
+            }
+          ],
+          "notes": [
+            {
+              "id": "id-11",
+              "eventId": "id-7",
+              "sequence": 4,
+              "authorRole": "facilitator",
+              "text": "Анна долго молчала перед ответом; предложить вернуться к теме страха.",
+              "visibility": "facilitator",
+              "createdAt": "2026-01-01T10:08:00.000Z",
+              "aiAllowed": true,
+              "pdfAllowed": true
+            },
+            {
+              "id": "id-9",
+              "eventId": "id-7",
+              "sequence": 4,
+              "authorRole": "player",
+              "text": "Чувствую, что начинаю заново — как будто первый день на новой работе.",
+              "visibility": "group",
+              "createdAt": "2026-01-01T10:08:00.000Z",
+              "aiAllowed": true,
+              "pdfAllowed": true
+            },
+            {
+              "id": "id-24",
+              "eventId": "id-22",
+              "sequence": 13,
+              "authorRole": "facilitator",
+              "text": "Стрела 54→68: обсудили преданность делу как выбор, а не долг.",
+              "visibility": "participant",
+              "createdAt": "2026-01-01T10:34:00.000Z",
+              "aiAllowed": true,
+              "pdfAllowed": true
+            }
+          ],
+          "visitedCards": [
+            {
+              "id": 1,
+              "devanagari": "जन्म",
+              "iast": "Janma",
+              "ru": "Рождение",
+              "level": 1,
+              "philosophicalThemes": [
+                "identity_illusion"
+              ],
+              "coreMeaning": "Начало индивидуального опыта",
+              "reflectionQuestion": "Что начинается заново?",
+              "topics": [
+                {
+                  "topic": "career",
+                  "question": "Как тема «Рождение» (начало индивидуального опыта) может быть связана с работой и самореализацией? Что начинается заново?",
+                  "cue": "роль новичка и обучение",
+                  "source": "intent"
+                }
+              ],
+              "visits": 0,
+              "symbolicOnly": true,
+              "verificationStatus": "editorial_draft"
+            },
+            {
+              "id": 6,
+              "devanagari": "मोह",
+              "iast": "Moha",
+              "ru": "Заблуждение",
+              "level": 1,
+              "philosophicalThemes": [
+                "identity_illusion"
+              ],
+              "coreMeaning": "Привязанность и помрачение понимания",
+              "reflectionQuestion": "Что трудно отпустить?",
+              "topics": [
+                {
+                  "topic": "career",
+                  "question": "Как тема «Заблуждение» (привязанность и помрачение понимания) может быть связана с работой и самореализацией? Что трудно отпустить?",
+                  "cue": "страх утраты статуса",
+                  "source": "intent"
+                },
+                {
+                  "topic": "emotions",
+                  "question": "Как тема «Заблуждение» (привязанность и помрачение понимания) может быть связана с эмоциональным опытом? Что трудно отпустить?",
+                  "cue": "чувство не равно личности",
+                  "source": "discussion"
+                }
+              ],
+              "visits": 1,
+              "symbolicOnly": false,
+              "verificationStatus": "editorial_draft"
+            },
+            {
+              "id": 9,
+              "devanagari": "कामलोक",
+              "iast": "Kāmaloka",
+              "ru": "Чувственный план",
+              "level": 1,
+              "philosophicalThemes": [
+                "desire_obstacles"
+              ],
+              "coreMeaning": "Желания и чувственное удовольствие",
+              "reflectionQuestion": "Как желание влияет на выбор?",
+              "topics": [
+                {
+                  "topic": "career",
+                  "question": "Как тема «Чувственный план» (желания и чувственное удовольствие) может быть связана с работой и самореализацией? Как желание влияет на выбор?",
+                  "cue": "мотивация за пределами награды",
+                  "source": "intent"
+                }
+              ],
+              "visits": 1,
+              "symbolicOnly": false,
+              "verificationStatus": "editorial_draft"
+            },
+            {
+              "id": 50,
+              "devanagari": "तपोलोक",
+              "iast": "Tapoloka",
+              "ru": "План аскезы",
+              "level": 6,
+              "philosophicalThemes": [
+                "knowledge_discipline"
+              ],
+              "coreMeaning": "Дисциплина и усилие",
+              "reflectionQuestion": "Какое усилие имеет смысл?",
+              "topics": [
+                {
+                  "topic": "career",
+                  "question": "Как тема «План аскезы» (дисциплина и усилие) может быть связана с работой и самореализацией? Какое усилие имеет смысл?",
+                  "cue": "регулярная практика навыка",
+                  "source": "intent"
+                }
+              ],
+              "visits": 1,
+              "symbolicOnly": false,
+              "verificationStatus": "editorial_draft"
+            },
+            {
+              "id": 54,
+              "devanagari": "भक्तिलोक",
+              "iast": "Bhaktiloka",
+              "ru": "Преданность",
+              "level": 6,
+              "philosophicalThemes": [
+                "knowledge_discipline"
+              ],
+              "coreMeaning": "Любовь и посвящение высшему смыслу",
+              "reflectionQuestion": "Чему ты предан?",
+              "topics": [
+                {
+                  "topic": "career",
+                  "question": "Как тема «Преданность» (любовь и посвящение высшему смыслу) может быть связана с работой и самореализацией? Чему ты предан?",
+                  "cue": "верность миссии",
+                  "source": "intent"
+                }
+              ],
+              "visits": 1,
+              "symbolicOnly": false,
+              "verificationStatus": "editorial_draft"
+            },
+            {
+              "id": 68,
+              "devanagari": "वैकुण्ठलोक",
+              "iast": "Vaikuṇṭhaloka",
+              "ru": "Космическое сознание",
+              "level": 8,
+              "philosophicalThemes": [
+                "higher_states_liberation"
+              ],
+              "coreMeaning": "Цель игры; Вайкунтха связана с Вишну",
+              "reflectionQuestion": "Что означает целостность?",
+              "topics": [
+                {
+                  "topic": "career",
+                  "question": "Как тема «Космическое сознание» (цель игры; вайкунтха связана с вишну) может быть связана с работой и самореализацией? Что означает целостность?",
+                  "cue": "вклад за пределами статуса",
+                  "source": "intent"
+                },
+                {
+                  "topic": "spirituality",
+                  "question": "Как тема «Космическое сознание» (цель игры; вайкунтха связана с вишну) может быть связана с духовными ценностями? Что означает целостность?",
+                  "cue": "Вайкунтха в вайшнавской традиции и цель поля",
+                  "source": "discussion"
+                }
+              ],
+              "visits": 1,
+              "symbolicOnly": false,
+              "verificationStatus": "editorial_draft"
+            }
+          ],
+          "stats": {
+            "totalRolls": 4,
+            "entryAttempts": 2,
+            "failedEntryAttempts": 1,
+            "timeBeforeEntryMs": 240000,
+            "sixes": 1,
+            "diceDistribution": {
+              "1": 0,
+              "2": 0,
+              "3": 1,
+              "4": 2,
+              "5": 0,
+              "6": 1
+            },
+            "gameplayVisits": 5,
+            "symbolicEntryEvents": 1,
+            "uniqueCells": 5,
+            "repeatedVisits": 0,
+            "cellFrequency": [
+              {
+                "key": 6,
+                "count": 1
+              },
+              {
+                "key": 9,
+                "count": 1
+              },
+              {
+                "key": 50,
+                "count": 1
+              },
+              {
+                "key": 54,
+                "count": 1
+              },
+              {
+                "key": 68,
+                "count": 1
+              }
+            ],
+            "topCells": [
+              {
+                "key": 6,
+                "count": 1
+              },
+              {
+                "key": 9,
+                "count": 1
+              },
+              {
+                "key": 50,
+                "count": 1
+              },
+              {
+                "key": 54,
+                "count": 1
+              },
+              {
+                "key": 68,
+                "count": 1
+              }
+            ],
+            "confirmedSnakes": 0,
+            "confirmedArrows": 1,
+            "manualTransitions": 0,
+            "manualPositionRecords": 1,
+            "cancelledEvents": 1,
+            "ineffectiveEvents": 0,
+            "levelDistribution": {
+              "1": 2,
+              "2": 0,
+              "3": 0,
+              "4": 0,
+              "5": 0,
+              "6": 2,
+              "7": 0,
+              "8": 1
+            },
+            "philosophicalThemeDistribution": {
+              "identity_illusion": 1,
+              "desire_obstacles": 1,
+              "material_sensory": 0,
+              "dharma_moral_choice": 0,
+              "harmony_vital_energy": 0,
+              "knowledge_discipline": 2,
+              "higher_states_liberation": 1,
+              "three_gunas": 0
+            },
+            "symbolicThemeDistribution": {
+              "identity_illusion": 1,
+              "desire_obstacles": 0,
+              "material_sensory": 0,
+              "dharma_moral_choice": 0,
+              "harmony_vital_energy": 0,
+              "knowledge_discipline": 0,
+              "higher_states_liberation": 0,
+              "three_gunas": 0
+            },
+            "discussionThemeDistribution": {
+              "self": 0,
+              "purpose": 0,
+              "relationships": 0,
+              "career": 1,
+              "abundance": 0,
+              "emotions": 1,
+              "spirituality": 1,
+              "decisions": 0
+            },
+            "movesWithConfirmedDiscussion": 2,
+            "highestCellAfterEntry": 68,
+            "finalPosition": 68,
+            "participantStatus": "completed",
+            "sessionStatus": "ended_early",
+            "journeyComplete": true,
+            "sessionDurationMs": 2220000,
+            "activeDurationMs": 1620000,
+            "pauseDurationMs": 600000,
+            "participantActiveMs": 1020000,
+            "intermediateIntentCount": 1,
+            "selfAssessment": [
+              {
+                "key": "intentClarity",
+                "before": 3,
+                "after": 7,
+                "diff": 4
+              },
+              {
+                "key": "innerPeace",
+                "before": 4,
+                "after": 6,
+                "diff": 2
+              },
+              {
+                "key": "emotionalBalance",
+                "before": null,
+                "after": null,
+                "diff": null
+              },
+              {
+                "key": "selfUnderstanding",
+                "before": null,
+                "after": null,
+                "diff": null
+              },
+              {
+                "key": "lifeDirection",
+                "before": 3,
+                "after": 6,
+                "diff": 3
+              },
+              {
+                "key": "innerConfidence",
+                "before": null,
+                "after": 5,
+                "diff": null
+              },
+              {
+                "key": "readinessForChange",
+                "before": 6,
+                "after": null,
+                "diff": null
+              }
+            ],
+            "measuredAt": "2026-01-01T10:37:00.000Z"
+          },
+          "patterns": {
+            "repeatedCells": [],
+            "repeatedTransitions": [],
+            "recurringThemes": [
+              {
+                "theme": "knowledge_discipline",
+                "count": 2,
+                "share": 0.4
+              }
+            ],
+            "frequentLevels": [
+              {
+                "level": 1,
+                "count": 2,
+                "share": 0.4
+              },
+              {
+                "level": 6,
+                "count": 2,
+                "share": 0.4
+              }
+            ],
+            "longestDwells": [
+              {
+                "eventId": "id-22",
+                "sequence": 13,
+                "cell": 68,
+                "dwellMs": 480000
+              },
+              {
+                "eventId": "id-16",
+                "sequence": 8,
+                "cell": 9,
+                "dwellMs": 420000
+              },
+              {
+                "eventId": "id-7",
+                "sequence": 4,
+                "cell": 6,
+                "dwellMs": 360000
+              }
+            ],
+            "intentChanges": [
+              {
+                "kind": "intermediate",
+                "moveNumber": 3,
+                "cell": 9,
+                "from": "Понять, куда двигаться в профессии",
+                "to": "Понять, чего я сама хочу от работы, а не чего ждут другие",
+                "at": "2026-01-01T10:16:00.000Z",
+                "reason": "увидела, что запрос был про чужие ожидания"
+              },
+              {
+                "kind": "final",
+                "moveNumber": 5,
+                "cell": 68,
+                "from": "Понять, чего я сама хочу от работы, а не чего ждут другие",
+                "to": "Выбрать одно направление и проверить его за месяц",
+                "at": "2026-01-01T10:34:00.000Z",
+                "reason": ""
+              }
+            ]
+          },
+          "content": {
+            "contentVersion": "1.2-draft",
+            "verificationStatus": "editorial_draft",
+            "classificationVersion": "1.0",
+            "classificationStatus": "author_classification_not_canonical",
+            "themes": [
+              {
+                "key": "identity_illusion",
+                "ru": "Идентичность и иллюзия"
+              },
+              {
+                "key": "desire_obstacles",
+                "ru": "Желания и внутренние препятствия"
+              },
+              {
+                "key": "material_sensory",
+                "ru": "Материальный и чувственный опыт"
+              },
+              {
+                "key": "dharma_moral_choice",
+                "ru": "Дхарма и нравственный выбор"
+              },
+              {
+                "key": "harmony_vital_energy",
+                "ru": "Гармония и жизненная энергия"
+              },
+              {
+                "key": "knowledge_discipline",
+                "ru": "Знание и духовная дисциплина"
+              },
+              {
+                "key": "higher_states_liberation",
+                "ru": "Высшие состояния и освобождение"
+              },
+              {
+                "key": "three_gunas",
+                "ru": "Три гуны"
+              }
+            ],
+            "rulesStatus": "incomplete",
+            "disclaimer": "Редакционный черновик. Карточки, вопросы и тематические подсказки — авторский текст, а не перевод книги Х. Джохари и не проверенный исторический комментарий. Ожидает исторической и лингвистической проверки."
+          },
+          "missing": [
+            "historicalContext"
+          ]
+        }
+      },
+      "facilitatorEdits": [
+        {
+          "at": "2026-01-01T10:37:00.000Z",
+          "field": "recommendations",
+          "text": "Демо: на следующей встрече вернуться к теме страха разочаровать близких."
+        }
+      ]
+    }
+  ]
+}

@@ -1,16 +1,26 @@
 import type { BoardRules } from '../domain/boardRules';
 import {
+  DiscussionRecord,
   ExportFile,
   EXPORT_FORMAT,
   EXPORT_FORMAT_VERSION,
   GameEvent,
+  IntentRecord,
+  NotePermissions,
   Participant,
   Reflection,
+  SelfAssessment,
   Session,
+  defaultPermissions,
+  emptyAssessment,
   type EventType,
   type ExportFile as ExportFileT,
   type IntentCategory,
+  type ReflectionVisibility,
+  type Report,
 } from '../domain/model';
+import type { TopicKey } from '../content/schema';
+import { migrateExportV1toV2 } from './migrations';
 import {
   JournalError,
   overrideFinalCell,
@@ -24,7 +34,7 @@ import type { LeelaDB } from './db';
 import { activeMsBetween } from './time';
 import type { z } from 'zod';
 
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.3.0';
 export const LOCAL_FACILITATOR_ID = 'local-facilitator';
 
 export interface RepoContext {
@@ -44,7 +54,7 @@ export interface NewParticipantInput {
   displayName: string;
   initialIntent: string;
   intentCategory: z.infer<typeof IntentCategory>;
-  initialRatings?: Record<string, number | null>;
+  initialRatings?: Partial<SelfAssessment>;
 }
 
 export interface NewSessionInput {
@@ -58,6 +68,9 @@ export interface SessionBundle {
   participants: Participant[];
   events: GameEvent[];
   reflections: Reflection[];
+  intents: IntentRecord[];
+  discussions: DiscussionRecord[];
+  reports: Report[];
 }
 
 export async function createSession(ctx: RepoContext, input: NewSessionInput): Promise<SessionBundle> {
@@ -73,14 +86,15 @@ export async function createSession(ctx: RepoContext, input: NewSessionInput): P
       displayName: p.displayName,
       initialIntent: p.initialIntent,
       intentCategory: p.intentCategory,
-      initialRatings: p.initialRatings ?? {},
+      initialRatings: { ...emptyAssessment(), ...p.initialRatings },
       finalIntent: null,
-      finalRatings: {},
+      finalRatings: emptyAssessment(),
       answerStatus: 'pending',
       insights: '',
       intendedAction: '',
       consentAI: false,
       consentSharing: false,
+      allowReportExport: false,
     }),
   );
   const session = Session.parse({
@@ -103,20 +117,25 @@ export async function createSession(ctx: RepoContext, input: NewSessionInput): P
     await ctx.db.sessions.add(session);
     await ctx.db.participants.bulkAdd(participants);
   });
-  return { session, participants, events: [], reflections: [] };
+  return { session, participants, events: [], reflections: [], intents: [], discussions: [], reports: [] };
 }
 
 export async function loadSession(ctx: RepoContext, sessionId: string): Promise<SessionBundle | null> {
   const session = await ctx.db.sessions.get(sessionId);
   if (!session) return null;
-  const [participants, events, reflections] = await Promise.all([
+  const [participants, events, reflections, intents, discussions, reports] = await Promise.all([
     ctx.db.participants.where('sessionId').equals(sessionId).toArray(),
     ctx.db.events.where('sessionId').equals(sessionId).sortBy('sequence'),
     ctx.db.reflections.where('sessionId').equals(sessionId).sortBy('createdAt'),
+    ctx.db.intents.where('sessionId').equals(sessionId).sortBy('createdAt'),
+    ctx.db.discussions.where('sessionId').equals(sessionId).sortBy('confirmedAt'),
+    ctx.db.reports.where('sessionId').equals(sessionId).sortBy('createdAt'),
   ]);
   const order = new Map(session.participantIds.map((id, i) => [id, i]));
   participants.sort((a, b) => order.get(a.id)! - order.get(b.id)!);
-  return { session, participants, events, reflections };
+  const seq = new Map(events.map((e) => [e.id, e.sequence]));
+  intents.sort((a, b) => seq.get(a.eventId)! - seq.get(b.eventId)!);
+  return { session, participants, events, reflections, intents, discussions, reports };
 }
 
 export async function listSessions(ctx: RepoContext): Promise<Session[]> {
@@ -139,6 +158,8 @@ interface AppendSpec {
   supersedesEventId?: string | null;
   comment?: string;
   mutate?: (s: Session, at: string) => void;
+  /** Extra writes inside the same transaction (e.g. the intent record for this event). */
+  after?: (ev: GameEvent, at: string) => Promise<void>;
 }
 
 /** The guard validates the current state and may return the computed parts of the event. */
@@ -146,7 +167,7 @@ type Guard = (s: Session, events: GameEvent[]) => Partial<AppendSpec> | void;
 
 async function append(ctx: RepoContext, sessionId: string, baseSpec: AppendSpec, guard: Guard): Promise<GameEvent> {
   const { db } = ctx;
-  return db.transaction('rw', db.sessions, db.events, async () => {
+  return db.transaction('rw', [db.sessions, db.events, db.intents, db.participants], async () => {
     const session = await db.sessions.get(sessionId);
     if (!session) throw new RepoError('Сессия не найдена');
     const events = await db.events.where('sessionId').equals(sessionId).sortBy('sequence');
@@ -178,6 +199,7 @@ async function append(ctx: RepoContext, sessionId: string, baseSpec: AppendSpec,
     updated.revision += 1;
     await db.events.add(ev);
     await db.sessions.put(Session.parse(updated));
+    await spec.after?.(ev, at);
     return ev;
   });
 }
@@ -286,17 +308,23 @@ export function voidEvent(ctx: RepoContext, sessionId: string, eventId: string, 
 }
 
 // ---------------------------------------------------------------------------
-// Participants and reflections
+// Participants, self-assessment, intents, discussion themes
 // ---------------------------------------------------------------------------
 
-export type ParticipantFinalUpdate = Partial<Pick<Participant,
-  'finalIntent' | 'finalRatings' | 'answerStatus' | 'insights' | 'intendedAction' | 'consentAI' | 'consentSharing'>>;
+export type ParticipantUpdate = Partial<Pick<Participant,
+  'finalRatings' | 'answerStatus' | 'insights' | 'intendedAction' | 'consentAI' | 'consentSharing' | 'allowReportExport'>>;
 
-const IMMUTABLE_FIELDS = ['id', 'sessionId', 'initialIntent', 'intentCategory', 'initialRatings'] as const;
+const UPDATABLE_FIELDS = new Set<string>([
+  'finalRatings', 'answerStatus', 'insights', 'intendedAction', 'consentAI', 'consentSharing', 'allowReportExport',
+]);
 
-export async function updateParticipant(ctx: RepoContext, participantId: string, patch: ParticipantFinalUpdate): Promise<Participant> {
-  for (const f of IMMUTABLE_FIELDS) {
-    if (f in patch) throw new RepoError(`Поле ${f} изменять нельзя`);
+async function bumpRevision(ctx: RepoContext, sessionId: string) {
+  await ctx.db.sessions.where('id').equals(sessionId).modify((s) => { s.revision += 1; });
+}
+
+export async function updateParticipant(ctx: RepoContext, participantId: string, patch: ParticipantUpdate): Promise<Participant> {
+  for (const f of Object.keys(patch)) {
+    if (!UPDATABLE_FIELDS.has(f)) throw new RepoError(`Поле ${f} нельзя изменить этим действием`);
   }
   const { db } = ctx;
   return db.transaction('rw', db.participants, db.sessions, async () => {
@@ -304,16 +332,113 @@ export async function updateParticipant(ctx: RepoContext, participantId: string,
     if (!p) throw new RepoError('Участник не найден');
     const next = Participant.parse({ ...p, ...patch });
     await db.participants.put(next);
-    await db.sessions.where('id').equals(p.sessionId).modify((s) => { s.revision += 1; });
+    await bumpRevision(ctx, p.sessionId);
     return next;
   });
 }
 
+/** "Before" self-assessment: editable only until the participant's first recorded move. */
+export async function setInitialAssessment(ctx: RepoContext, participantId: string, values: SelfAssessment): Promise<Participant> {
+  const { db } = ctx;
+  return db.transaction('rw', db.participants, db.sessions, db.events, async () => {
+    const p = await db.participants.get(participantId);
+    if (!p) throw new RepoError('Участник не найден');
+    const moved = await db.events.where('participantId').equals(participantId)
+      .filter((e) => e.type === 'roll' || e.type === 'cell_recorded').count();
+    if (moved > 0) throw new RepoError('Самооценку «до игры» можно менять только до первого хода');
+    const next = Participant.parse({ ...p, initialRatings: SelfAssessment.parse(values) });
+    await db.participants.put(next);
+    await bumpRevision(ctx, p.sessionId);
+    return next;
+  });
+}
+
+export interface IntentInput {
+  newIntent: string;
+  reason?: string;
+  insight?: string;
+  facilitatorComment?: string;
+  /** The participant confirmed this wording (required). */
+  confirmedByParticipant: boolean;
+}
+
+async function currentIntentOf(ctx: RepoContext, p: Participant): Promise<string> {
+  const records = await ctx.db.intents.where('participantId').equals(p.id).toArray();
+  if (!records.length) return p.initialIntent;
+  const events = await ctx.db.events.bulkGet(records.map((r) => r.eventId));
+  const seq = new Map(events.filter(Boolean).map((e) => [e!.id, e!.sequence]));
+  records.sort((a, b) => seq.get(a.eventId)! - seq.get(b.eventId)!);
+  return records[records.length - 1].newIntent;
+}
+
+async function recordIntent(ctx: RepoContext, sessionId: string, participantId: string, kind: 'intermediate' | 'final', input: IntentInput) {
+  if (!input.confirmedByParticipant) throw new RepoError('Формулировку должен подтвердить участник');
+  if (!input.newIntent.trim()) throw new RepoError('Введите формулировку запроса');
+  return append(ctx, sessionId, {
+    type: kind === 'final' ? 'intent_finalized' : 'intent_updated', participantId,
+  }, (s, events) => {
+    requireParticipant(s, participantId);
+    if (s.status === 'draft') throw new RepoError('Сессия ещё не начата');
+    if (kind === 'intermediate' && s.status !== 'active' && s.status !== 'paused') {
+      throw new RepoError('Промежуточный запрос записывается во время игры');
+    }
+    const state = replay(events, participantId, ctx.rules);
+    return {
+      after: async (ev: GameEvent, at: string) => {
+        const p = (await ctx.db.participants.get(participantId))!;
+        const previousIntent = await currentIntentOf(ctx, p);
+        await ctx.db.intents.add(IntentRecord.parse({
+          id: newId(ctx), sessionId, participantId, kind, eventId: ev.id, createdAt: at,
+          moveNumber: state.route.length, currentCell: state.position,
+          previousIntent, newIntent: input.newIntent.trim(),
+          reason: input.reason ?? '', insight: input.insight ?? '', facilitatorComment: input.facilitatorComment ?? '',
+          confirmedByParticipant: true,
+        }));
+        if (kind === 'final') {
+          await ctx.db.participants.put(Participant.parse({ ...p, finalIntent: input.newIntent.trim(), answerStatus: 'answered' }));
+        }
+      },
+    };
+  });
+}
+
+/** Intermediate intent during the game (unlimited, append-only; initial intent never changes). */
+export function addIntermediateIntent(ctx: RepoContext, sessionId: string, participantId: string, input: IntentInput) {
+  return recordIntent(ctx, sessionId, participantId, 'intermediate', input);
+}
+
+/** Final intent; a new version each time, all kept. */
+export function setFinalIntent(ctx: RepoContext, sessionId: string, participantId: string, input: IntentInput) {
+  return recordIntent(ctx, sessionId, participantId, 'final', input);
+}
+
+/** Facilitator confirms which topics were discussed for a move (latest record wins). */
+export async function setDiscussionTopics(ctx: RepoContext, sessionId: string, participantId: string, eventId: string, topics: TopicKey[]): Promise<DiscussionRecord> {
+  const { db } = ctx;
+  return db.transaction('rw', db.discussions, db.sessions, db.events, async () => {
+    const ev = await db.events.get(eventId);
+    if (!ev || ev.sessionId !== sessionId || ev.participantId !== participantId || (ev.type !== 'roll' && ev.type !== 'cell_recorded')) {
+      throw new RepoError('Темы обсуждения можно указать только для хода этого участника');
+    }
+    const rec = DiscussionRecord.parse({ id: newId(ctx), sessionId, participantId, eventId, topics: [...new Set(topics)], confirmedAt: nowIso(ctx) });
+    await db.discussions.add(rec);
+    await bumpRevision(ctx, sessionId);
+    return rec;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Notes
+// ---------------------------------------------------------------------------
+
 export async function addReflection(ctx: RepoContext, input: {
   sessionId: string; participantId: string; eventId: string | null;
-  authorRole: 'player' | 'facilitator'; text: string; visibility: 'private' | 'facilitator' | 'group';
+  authorRole: 'player' | 'facilitator'; text: string; visibility: ReflectionVisibility;
+  permissions?: Partial<NotePermissions>; authorConsent?: boolean;
 }): Promise<Reflection> {
   const { db } = ctx;
+  const permissions = { ...defaultPermissions(), ...input.permissions };
+  assertConsent(permissions, input.authorConsent);
   return db.transaction('rw', db.reflections, db.sessions, db.events, async () => {
     const s = await db.sessions.get(input.sessionId);
     if (!s) throw new RepoError('Сессия не найдена');
@@ -324,15 +449,40 @@ export async function addReflection(ctx: RepoContext, input: {
         throw new RepoError('Событие не относится к этому участнику');
       }
     }
+    const at = nowIso(ctx);
     const r = Reflection.parse({
       id: newId(ctx),
-      ...input,
+      sessionId: input.sessionId, participantId: input.participantId, eventId: input.eventId,
+      authorRole: input.authorRole, text: input.text, visibility: input.visibility,
+      permissions,
+      permissionsUpdatedAt: input.permissions ? at : null,
       authorId: input.authorRole === 'facilitator' ? s.facilitatorId : input.participantId,
-      createdAt: nowIso(ctx),
+      createdAt: at,
     });
     await db.reflections.add(r);
     await db.sessions.update(s.id, { revision: s.revision + 1 });
     return r;
+  });
+}
+
+/** "include" widens access beyond visibility, so it needs the author's explicit consent. */
+function assertConsent(perms: NotePermissions, authorConsent?: boolean) {
+  if (Object.values(perms).includes('include') && authorConsent !== true) {
+    throw new RepoError('Расширение доступа к заметке требует явного согласия автора');
+  }
+}
+
+/** Changes a note's permissions; the text and visibility are never changed. */
+export async function updateNotePermissions(ctx: RepoContext, noteId: string, permissions: NotePermissions, authorConsent = false): Promise<Reflection> {
+  assertConsent(permissions, authorConsent);
+  const { db } = ctx;
+  return db.transaction('rw', db.reflections, db.sessions, async () => {
+    const r = await db.reflections.get(noteId);
+    if (!r) throw new RepoError('Заметка не найдена');
+    const next = Reflection.parse({ ...r, permissions: NotePermissions.parse(permissions), permissionsUpdatedAt: nowIso(ctx) });
+    await db.reflections.put(next);
+    await bumpRevision(ctx, r.sessionId);
+    return next;
   });
 }
 
@@ -344,34 +494,44 @@ export async function exportData(ctx: RepoContext, sessionIds?: string[]): Promi
   const { db } = ctx;
   const sessions = sessionIds ? (await db.sessions.bulkGet(sessionIds)).filter((s): s is Session => !!s) : await db.sessions.toArray();
   const ids = sessions.map((s) => s.id);
-  const [participants, events, reflections] = await Promise.all([
+  const [participants, events, reflections, intents, discussions, reports] = await Promise.all([
     db.participants.where('sessionId').anyOf(ids).toArray(),
     db.events.where('sessionId').anyOf(ids).toArray(),
     db.reflections.where('sessionId').anyOf(ids).toArray(),
+    db.intents.where('sessionId').anyOf(ids).toArray(),
+    db.discussions.where('sessionId').anyOf(ids).toArray(),
+    db.reports.where('sessionId').anyOf(ids).toArray(),
   ]);
-  const pids = new Set(participants.map((p) => p.id));
-  const reports = (await db.reports.toArray()).filter((r) => pids.has(r.participantId));
   return ExportFile.parse({
     format: EXPORT_FORMAT,
     formatVersion: EXPORT_FORMAT_VERSION,
     exportedAt: nowIso(ctx),
     appVersion: APP_VERSION,
     contentVersion: ctx.contentVersion,
-    sessions, participants, events, reflections, reports,
+    sessions, participants, events, reflections, intents, discussions, reports,
   });
 }
 
 export interface ImportResult {
   sessions: number;
   events: number;
+  warnings: string[];
 }
 
-/** Validates schema, version and referential integrity; imports atomically or not at all. */
+/** Validates schema, version and referential integrity; imports atomically or not at all. Format 1 is migrated. */
 export async function importData(ctx: RepoContext, raw: unknown): Promise<ImportResult> {
   if (typeof raw !== 'object' || raw === null) throw new RepoError('Файл не является JSON-объектом');
   const header = raw as { format?: unknown; formatVersion?: unknown };
   if (header.format !== EXPORT_FORMAT) throw new RepoError('Неизвестный формат файла');
-  if (header.formatVersion !== EXPORT_FORMAT_VERSION) {
+  let warnings: string[] = [];
+  if (header.formatVersion === 1) {
+    try {
+      ({ file: raw, warnings } = migrateExportV1toV2(raw));
+    } catch (e) {
+      const issue = (e as { issues?: { path: PropertyKey[]; message: string }[] }).issues?.[0];
+      throw new RepoError(`Файл не прошёл проверку схемы: ${issue ? `${issue.path.join('.')} — ${issue.message}` : (e as Error).message}`);
+    }
+  } else if (header.formatVersion !== EXPORT_FORMAT_VERSION) {
     throw new RepoError(`Неподдерживаемая версия формата: ${String(header.formatVersion)}`);
   }
   const parsed = ExportFile.safeParse(raw);
@@ -382,7 +542,7 @@ export async function importData(ctx: RepoContext, raw: unknown): Promise<Import
   const data = parsed.data;
   checkIntegrity(data);
   const { db } = ctx;
-  await db.transaction('rw', [db.sessions, db.participants, db.events, db.reflections, db.reports], async () => {
+  await db.transaction('rw', [db.sessions, db.participants, db.events, db.reflections, db.intents, db.discussions, db.reports], async () => {
     const existing = await db.sessions.bulkGet(data.sessions.map((s) => s.id));
     const dup = existing.find((s) => s);
     if (dup) throw new RepoError(`Сессия «${dup.title || dup.id}» уже есть в базе`);
@@ -390,9 +550,11 @@ export async function importData(ctx: RepoContext, raw: unknown): Promise<Import
     await db.participants.bulkAdd(data.participants);
     await db.events.bulkAdd(data.events);
     await db.reflections.bulkAdd(data.reflections);
+    await db.intents.bulkAdd(data.intents);
+    await db.discussions.bulkAdd(data.discussions);
     await db.reports.bulkAdd(data.reports);
   });
-  return { sessions: data.sessions.length, events: data.events.length };
+  return { sessions: data.sessions.length, events: data.events.length, warnings };
 }
 
 function checkIntegrity(d: ExportFileT) {
@@ -400,9 +562,9 @@ function checkIntegrity(d: ExportFileT) {
   const participants = new Map(d.participants.map((p) => [p.id, p]));
   const events = new Map(d.events.map((e) => [e.id, e]));
   const fail = (msg: string) => { throw new RepoError(`Нарушена целостность данных: ${msg}`); };
-  if (sessionIds.size !== d.sessions.length) fail('повторяющиеся id сессий');
-  if (participants.size !== d.participants.length) fail('повторяющиеся id участников');
-  if (events.size !== d.events.length) fail('повторяющиеся id событий');
+  const unique = (xs: { id: string }[], what: string) => { if (new Set(xs.map((x) => x.id)).size !== xs.length) fail(`повторяющиеся id: ${what}`); };
+  unique(d.sessions, 'сессии'); unique(d.participants, 'участники'); unique(d.events, 'события');
+  unique(d.reflections, 'заметки'); unique(d.intents, 'запросы'); unique(d.discussions, 'темы'); unique(d.reports, 'отчёты');
   for (const s of d.sessions) {
     for (const pid of s.participantIds) if (participants.get(pid)?.sessionId !== s.id) fail(`участник ${pid}`);
     const seqs = d.events.filter((e) => e.sessionId === s.id).map((e) => e.sequence);
@@ -414,9 +576,12 @@ function checkIntegrity(d: ExportFileT) {
     if (e.participantId && participants.get(e.participantId)?.sessionId !== e.sessionId) fail(`событие ${e.id}`);
     if (e.supersedesEventId && events.get(e.supersedesEventId)?.sessionId !== e.sessionId) fail(`отмена ${e.id}`);
   }
+  const belongs = (x: { sessionId: string; participantId: string }) => participants.get(x.participantId)?.sessionId === x.sessionId;
   for (const r of d.reflections) {
-    if (participants.get(r.participantId)?.sessionId !== r.sessionId) fail(`заметка ${r.id}`);
+    if (!belongs(r)) fail(`заметка ${r.id}`);
     if (r.eventId && events.get(r.eventId)?.participantId !== r.participantId) fail(`заметка ${r.id}`);
   }
-  for (const r of d.reports) if (!participants.has(r.participantId)) fail(`отчёт ${r.id}`);
+  for (const i of d.intents) if (!belongs(i) || events.get(i.eventId)?.participantId !== i.participantId) fail(`запрос ${i.id}`);
+  for (const t of d.discussions) if (!belongs(t) || events.get(t.eventId)?.participantId !== t.participantId) fail(`темы ${t.id}`);
+  for (const r of d.reports) if (!belongs(r)) fail(`отчёт ${r.id}`);
 }

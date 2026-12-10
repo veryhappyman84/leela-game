@@ -21,10 +21,11 @@ export default defineConfig({
       },
       workbox: {
         // Content is bundled into JS, so precaching the build caches all 72 cards.
-        globPatterns: ['**/*.{js,css,html,svg,json,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,json,webmanifest,ttf,wasm}'],
         navigateFallback: 'index.html',
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
       },
     }),
   ],
+  optimizeDeps: { exclude: ['harfbuzzjs'] },
 });

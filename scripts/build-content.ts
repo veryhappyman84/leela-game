@@ -6,10 +6,10 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { migrateSource } from '../src/content/migrations';
 import { validateBundle } from '../src/content/validate';
-import { GENERATED_BUNDLE, SOURCE_CELLS } from './content-paths';
+import { GENERATED_BUNDLE, SOURCE_CELLS, SOURCE_THEMES } from './content-paths';
 
 const raw = JSON.parse(readFileSync(SOURCE_CELLS, 'utf8'));
-const bundle = migrateSource(raw);
+const bundle = migrateSource(raw, JSON.parse(readFileSync(SOURCE_THEMES, 'utf8')));
 const report = validateBundle(bundle);
 for (const w of report.warnings) console.warn(`warning: ${w}`);
 if (!report.ok) {

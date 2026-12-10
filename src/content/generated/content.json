@@ -1,11 +1,63 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "contentVersion": "1.2-draft",
   "boardEdition": "johari-72-unverified",
   "verificationStatus": "editorial_draft",
   "language": "ru",
-  "migratedFrom": "leela-package-cells-1.2-draft",
+  "migrations": [
+    "leela-package-cells-1.2-draft",
+    "philosophical-themes-1.0"
+  ],
   "disclaimer": "Редакционный черновик. Карточки, вопросы и тематические подсказки — авторский текст, а не перевод книги Х. Джохари и не проверенный исторический комментарий. Ожидает исторической и лингвистической проверки.",
+  "classifications": {
+    "philosophicalThemes": {
+      "version": "1.0",
+      "status": "author_classification_not_canonical",
+      "note": "Авторская классификация владельца проекта (2026-12-10). Не является канонической традиционной классификацией и не взята из книги Х. Джохари.",
+      "themes": [
+        {
+          "key": "identity_illusion",
+          "ru": "Идентичность и иллюзия",
+          "en": "Identity and illusion"
+        },
+        {
+          "key": "desire_obstacles",
+          "ru": "Желания и внутренние препятствия",
+          "en": "Desires and inner obstacles"
+        },
+        {
+          "key": "material_sensory",
+          "ru": "Материальный и чувственный опыт",
+          "en": "Material and sensory experience"
+        },
+        {
+          "key": "dharma_moral_choice",
+          "ru": "Дхарма и нравственный выбор",
+          "en": "Dharma and moral choice"
+        },
+        {
+          "key": "harmony_vital_energy",
+          "ru": "Гармония и жизненная энергия",
+          "en": "Harmony and vital energy"
+        },
+        {
+          "key": "knowledge_discipline",
+          "ru": "Знание и духовная дисциплина",
+          "en": "Knowledge and spiritual discipline"
+        },
+        {
+          "key": "higher_states_liberation",
+          "ru": "Высшие состояния и освобождение",
+          "en": "Higher states and liberation"
+        },
+        {
+          "key": "three_gunas",
+          "ru": "Три гуны",
+          "en": "The three gunas"
+        }
+      ]
+    }
+  },
   "cards": [
     {
       "id": 1,
@@ -41,7 +93,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "identity_illusion"
+      ]
     },
     {
       "id": 2,
@@ -77,7 +132,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "identity_illusion"
+      ]
     },
     {
       "id": 3,
@@ -113,7 +171,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "desire_obstacles"
+      ]
     },
     {
       "id": 4,
@@ -149,7 +210,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "desire_obstacles"
+      ]
     },
     {
       "id": 5,
@@ -185,7 +249,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "material_sensory"
+      ]
     },
     {
       "id": 6,
@@ -221,7 +288,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "identity_illusion"
+      ]
     },
     {
       "id": 7,
@@ -257,7 +327,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "identity_illusion"
+      ]
     },
     {
       "id": 8,
@@ -293,7 +366,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "desire_obstacles"
+      ]
     },
     {
       "id": 9,
@@ -329,7 +405,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "desire_obstacles"
+      ]
     },
     {
       "id": 10,
@@ -365,7 +444,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "dharma_moral_choice"
+      ]
     },
     {
       "id": 11,
@@ -401,7 +483,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "material_sensory"
+      ]
     },
     {
       "id": 12,
@@ -437,7 +522,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "desire_obstacles"
+      ]
     },
     {
       "id": 13,
@@ -473,7 +561,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "material_sensory"
+      ]
     },
     {
       "id": 14,
@@ -509,7 +600,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "material_sensory"
+      ]
     },
     {
       "id": 15,
@@ -545,7 +639,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "material_sensory"
+      ]
     },
     {
       "id": 16,
@@ -581,7 +678,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "desire_obstacles"
+      ]
     },
     {
       "id": 17,
@@ -617,7 +717,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "dharma_moral_choice"
+      ]
     },
     {
       "id": 18,
@@ -653,7 +756,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "harmony_vital_energy"
+      ]
     },
     {
       "id": 19,
@@ -689,7 +795,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "dharma_moral_choice"
+      ]
     },
     {
       "id": 20,
@@ -725,7 +834,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "dharma_moral_choice"
+      ]
     },
     {
       "id": 21,
@@ -761,7 +873,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "dharma_moral_choice"
+      ]
     },
     {
       "id": 22,
@@ -797,7 +912,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "dharma_moral_choice"
+      ]
     },
     {
       "id": 23,
@@ -833,7 +951,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "harmony_vital_energy"
+      ]
     },
     {
       "id": 24,
@@ -869,7 +990,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "dharma_moral_choice"
+      ]
     },
     {
       "id": 25,
@@ -905,7 +1029,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "dharma_moral_choice"
+      ]
     },
     {
       "id": 26,
@@ -941,7 +1068,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "desire_obstacles"
+      ]
     },
     {
       "id": 27,
@@ -977,7 +1107,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "dharma_moral_choice"
+      ]
     },
     {
       "id": 28,
@@ -1013,7 +1146,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "dharma_moral_choice"
+      ]
     },
     {
       "id": 29,
@@ -1049,7 +1185,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "dharma_moral_choice"
+      ]
     },
     {
       "id": 30,
@@ -1085,7 +1224,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "dharma_moral_choice"
+      ]
     },
     {
       "id": 31,
@@ -1121,7 +1263,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "harmony_vital_energy"
+      ]
     },
     {
       "id": 32,
@@ -1157,7 +1302,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "harmony_vital_energy"
+      ]
     },
     {
       "id": 33,
@@ -1193,7 +1341,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "material_sensory"
+      ]
     },
     {
       "id": 34,
@@ -1229,7 +1380,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "material_sensory"
+      ]
     },
     {
       "id": 35,
@@ -1265,7 +1419,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "desire_obstacles"
+      ]
     },
     {
       "id": 36,
@@ -1301,7 +1458,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "harmony_vital_energy"
+      ]
     },
     {
       "id": 37,
@@ -1337,7 +1497,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "knowledge_discipline"
+      ]
     },
     {
       "id": 38,
@@ -1373,7 +1536,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "harmony_vital_energy"
+      ]
     },
     {
       "id": 39,
@@ -1409,7 +1575,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "harmony_vital_energy"
+      ]
     },
     {
       "id": 40,
@@ -1445,7 +1614,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "harmony_vital_energy"
+      ]
     },
     {
       "id": 41,
@@ -1481,7 +1653,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "knowledge_discipline"
+      ]
     },
     {
       "id": 42,
@@ -1517,7 +1692,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "harmony_vital_energy"
+      ]
     },
     {
       "id": 43,
@@ -1553,7 +1731,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "knowledge_discipline"
+      ]
     },
     {
       "id": 44,
@@ -1589,7 +1770,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "identity_illusion"
+      ]
     },
     {
       "id": 45,
@@ -1625,7 +1809,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "knowledge_discipline"
+      ]
     },
     {
       "id": 46,
@@ -1661,7 +1848,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "knowledge_discipline"
+      ]
     },
     {
       "id": 47,
@@ -1697,7 +1887,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "knowledge_discipline"
+      ]
     },
     {
       "id": 48,
@@ -1733,7 +1926,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "harmony_vital_energy"
+      ]
     },
     {
       "id": 49,
@@ -1769,7 +1965,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "harmony_vital_energy"
+      ]
     },
     {
       "id": 50,
@@ -1805,7 +2004,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "knowledge_discipline"
+      ]
     },
     {
       "id": 51,
@@ -1841,7 +2043,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "material_sensory"
+      ]
     },
     {
       "id": 52,
@@ -1877,7 +2082,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "desire_obstacles"
+      ]
     },
     {
       "id": 53,
@@ -1913,7 +2121,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "material_sensory"
+      ]
     },
     {
       "id": 54,
@@ -1949,7 +2160,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "knowledge_discipline"
+      ]
     },
     {
       "id": 55,
@@ -1985,7 +2199,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "identity_illusion"
+      ]
     },
     {
       "id": 56,
@@ -2021,7 +2238,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "knowledge_discipline"
+      ]
     },
     {
       "id": 57,
@@ -2057,7 +2277,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "harmony_vital_energy"
+      ]
     },
     {
       "id": 58,
@@ -2093,7 +2316,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "harmony_vital_energy"
+      ]
     },
     {
       "id": 59,
@@ -2129,7 +2355,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "knowledge_discipline"
+      ]
     },
     {
       "id": 60,
@@ -2165,7 +2394,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "knowledge_discipline"
+      ]
     },
     {
       "id": 61,
@@ -2201,7 +2433,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "desire_obstacles"
+      ]
     },
     {
       "id": 62,
@@ -2237,7 +2472,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "higher_states_liberation"
+      ]
     },
     {
       "id": 63,
@@ -2273,7 +2511,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "desire_obstacles"
+      ]
     },
     {
       "id": 64,
@@ -2309,7 +2550,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "higher_states_liberation"
+      ]
     },
     {
       "id": 65,
@@ -2345,7 +2589,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "higher_states_liberation"
+      ]
     },
     {
       "id": 66,
@@ -2381,7 +2628,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "higher_states_liberation"
+      ]
     },
     {
       "id": 67,
@@ -2417,7 +2667,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "higher_states_liberation"
+      ]
     },
     {
       "id": 68,
@@ -2453,7 +2706,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "higher_states_liberation"
+      ]
     },
     {
       "id": 69,
@@ -2489,7 +2745,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "higher_states_liberation"
+      ]
     },
     {
       "id": 70,
@@ -2525,7 +2784,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "three_gunas"
+      ]
     },
     {
       "id": 71,
@@ -2561,7 +2823,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "three_gunas"
+      ]
     },
     {
       "id": 72,
@@ -2597,7 +2862,10 @@
       "facilitatorProtocol": "Предложить тему как гипотезу, связать с запросом и словами участника; не делать вывод о личности по броску.",
       "verificationStatus": "editorial_draft",
       "interpretationStatus": "original_editorial_cues_not_verified",
-      "source": "https://www.thelifeartist.org/projects/leela-eng"
+      "source": "https://www.thelifeartist.org/projects/leela-eng",
+      "philosophicalThemes": [
+        "three_gunas"
+      ]
     }
   ]
 }

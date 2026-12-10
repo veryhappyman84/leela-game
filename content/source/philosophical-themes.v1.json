@@ -1,0 +1,16 @@
+{
+  "classification": "philosophical-themes",
+  "version": "1.0",
+  "status": "author_classification_not_canonical",
+  "note": "Авторская классификация владельца проекта (2026-12-10). Не является канонической традиционной классификацией и не взята из книги Х. Джохари.",
+  "themes": [
+    { "key": "identity_illusion", "ru": "Идентичность и иллюзия", "en": "Identity and illusion", "cells": [1, 2, 6, 7, 44, 55] },
+    { "key": "desire_obstacles", "ru": "Желания и внутренние препятствия", "en": "Desires and inner obstacles", "cells": [3, 4, 8, 9, 12, 16, 26, 35, 52, 61, 63] },
+    { "key": "material_sensory", "ru": "Материальный и чувственный опыт", "en": "Material and sensory experience", "cells": [5, 11, 13, 14, 15, 33, 34, 51, 53] },
+    { "key": "dharma_moral_choice", "ru": "Дхарма и нравственный выбор", "en": "Dharma and moral choice", "cells": [10, 17, 19, 20, 21, 22, 24, 25, 27, 28, 29, 30] },
+    { "key": "harmony_vital_energy", "ru": "Гармония и жизненная энергия", "en": "Harmony and vital energy", "cells": [18, 23, 31, 32, 36, 38, 39, 40, 42, 48, 49, 57, 58] },
+    { "key": "knowledge_discipline", "ru": "Знание и духовная дисциплина", "en": "Knowledge and spiritual discipline", "cells": [37, 41, 43, 45, 46, 47, 50, 54, 56, 59, 60] },
+    { "key": "higher_states_liberation", "ru": "Высшие состояния и освобождение", "en": "Higher states and liberation", "cells": [62, 64, 65, 66, 67, 68, 69] },
+    { "key": "three_gunas", "ru": "Три гуны", "en": "The three gunas", "cells": [70, 71, 72] }
+  ]
+}
