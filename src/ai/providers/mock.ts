@@ -79,7 +79,7 @@ function build(input: MockInput, behavior: MockBehavior, leakText?: string): unk
     .map((r, i) => ({
       id: `H${i + 1}`,
       kind: 'meaning_link',
-      statement: `${M} Возможно, изменение формулировки на «${r.next}» связано с тем, что участник назвал сам: ${r.insight || r.reason}.${leak}`,
+      statement: `${M} Возможно, изменение формулировки на «${r.next}» связано с тем, что участник назвал сам: ${(r.insight || r.reason).replace(/[.!?…]+$/, "")}.${leak}`,
       evidence: [intentRef(r.id), ...(r.cell !== null && ctx.evidenceIndex.cards.includes(String(r.cell)) ? [{ type: 'card' as const, id: String(r.cell) }] : [])],
       confidence: 'low',
       insufficientEvidence: false,

@@ -10,6 +10,8 @@ import { openDb } from '../src/db/db';
 import type { RepoContext } from '../src/db/repo';
 import { exportData, loadSession } from '../src/db/repo';
 import { generateReport, addFacilitatorEdit } from '../src/reports/store';
+import { generateAiReport } from '../src/reports/aiReport';
+import { MockProvider } from '../src/ai/providers/mock';
 import { buildReportDocument, type Block } from '../src/reports/document';
 import { buildJourneyContext } from '../src/reports/journeyContext';
 import { buildAiContext, serializeAiContext } from '../src/ai/contextBuilder';
@@ -66,6 +68,9 @@ async function main() {
   for (const aud of ['participant', 'facilitator'] as const) {
     writeFileSync(`${OUT}/ai-context-${aud}.json`, serializeAiContext(buildAiContext(buildJourneyContext(bundle, anna.id, aud, deps))) + '\n');
   }
+  // Stage D8: AI report version produced by the Mock provider (not AI)
+  const ar = await generateAiReport(ctx, deps, sessionId, anna.id, 'facilitator', new MockProvider());
+  writeFileSync(`${OUT}/ai-report-mock-facilitator-full.md`, toMarkdown(buildReportDocument(ar, { format: 'full', target: 'screen', stale: false })));
   writeFileSync(`${OUT}/demo-session-export.json`, JSON.stringify(await exportData(ctx), null, 2) + '\n');
   console.log('Samples written to', OUT);
 }
