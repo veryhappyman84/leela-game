@@ -12,7 +12,7 @@ describe('D1 provider interface and mock provider', () => {
   it('mock is offline, free, clearly synthetic and deterministic', async () => {
     const { ai, anna } = await demoContexts();
     const p = new MockProvider();
-    expect(p.info()).toMatchObject({ kind: 'mock', model: MOCK_MODEL, network: false, paid: false });
+    expect(p.info()).toMatchObject({ kind: 'mock', model: MOCK_MODEL, network: 'none', paid: false });
     const input = { task: 'intent-evolution-analysis', aiContext: ai(anna.id, 'facilitator') };
     const a = await p.generate(req('intent-evolution-analysis', input));
     const b = await p.generate(req('intent-evolution-analysis', input));

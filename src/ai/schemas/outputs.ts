@@ -75,6 +75,7 @@ export const QualityCheckOutput = z.strictObject({
   passed: z.boolean(),
   violations: z.array(z.strictObject({ path: z.string().max(200), rule: QualityRule, quote: z.string().max(1000) })).max(50),
 }).refine((q) => q.passed === (q.violations.length === 0), { message: 'passed must equal "no violations"' });
+export type QualityCheckOutput = z.infer<typeof QualityCheckOutput>;
 
 /** Output schema per task prompt. */
 export const OUTPUT_SCHEMAS = {

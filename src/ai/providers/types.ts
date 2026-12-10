@@ -47,8 +47,8 @@ export interface LlmResponse {
 export interface ProviderInfo {
   kind: ProviderKind;
   model: string;
-  /** True when a call leaves this device. */
-  network: boolean;
+  /** none: no I/O; local: this device only (e.g. Ollama on localhost); external: data leaves the device. */
+  network: 'none' | 'local' | 'external';
   /** True when the provider may incur costs. */
   paid: boolean;
   label: string;

@@ -45,7 +45,7 @@ export class MockProvider implements LlmProvider {
   constructor(private readonly opts: MockOptions = {}) {}
 
   info(): ProviderInfo {
-    return { kind: 'mock', model: MOCK_MODEL, network: false, paid: false, label: 'Mock (тестовый, без ИИ и без сети)' };
+    return { kind: 'mock', model: MOCK_MODEL, network: 'none', paid: false, label: 'Mock (тестовый, без ИИ и без сети)' };
   }
 
   async generate(req: LlmRequest, signal?: AbortSignal): Promise<LlmResponse> {
