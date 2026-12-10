@@ -4,67 +4,338 @@
   "synthetic": true,
   "scenarios": [
     {
-      "id": "completed-with-change",
-      "description": "Групповая сессия: путь завершён, запрос уточнялся, есть финальный запрос, приватные и проводниковые заметки"
+      "id": "demo-completed-with-change",
+      "description": "Демо-группа: путь завершён, запрос уточнялся, приватные и проводниковые заметки",
+      "tags": [
+        "group",
+        "change",
+        "private"
+      ]
     },
     {
-      "id": "incomplete-early-finish",
-      "description": "Групповая сессия: участник завершил путь досрочно, финальный запрос с открытым вопросом"
+      "id": "demo-early-finish",
+      "description": "Демо-группа: участник завершил путь досрочно, финальный запрос с открытым вопросом",
+      "tags": [
+        "group",
+        "early-finish"
+      ]
     },
     {
-      "id": "unchanged-intent",
-      "description": "Индивидуальная сессия: запрос не менялся (финальная формулировка совпадает с исходной)"
+      "id": "purpose-change",
+      "description": "Предназначение: запрос уточнялся, финальный запрос записан",
+      "tags": [
+        "purpose",
+        "change"
+      ]
     },
     {
-      "id": "no-final-intent",
-      "description": "Индивидуальная сессия окончена, финальный запрос не записан"
+      "id": "relationships-unchanged",
+      "description": "Отношения: формулировка не менялась",
+      "tags": [
+        "relationships",
+        "unchanged"
+      ]
     },
     {
-      "id": "interim-in-progress",
-      "description": "Индивидуальная сессия идёт (промежуточный отчёт)"
+      "id": "career-two-changes",
+      "description": "Карьера: два промежуточных уточнения и финальный запрос",
+      "tags": [
+        "career",
+        "multi-change"
+      ]
+    },
+    {
+      "id": "finance-no-final",
+      "description": "Финансы: сессия окончена, финальный запрос не записан",
+      "tags": [
+        "abundance",
+        "no-final"
+      ]
+    },
+    {
+      "id": "self-insight",
+      "description": "Представление о себе: осознание записано участником",
+      "tags": [
+        "self",
+        "change"
+      ]
+    },
+    {
+      "id": "emotions-balance",
+      "description": "Эмоциональный баланс: путь идёт, промежуточный отчёт",
+      "tags": [
+        "emotions",
+        "interim"
+      ]
+    },
+    {
+      "id": "spiritual-search",
+      "description": "Духовный поиск: обсуждение без утверждений о превосходстве",
+      "tags": [
+        "spirituality"
+      ]
+    },
+    {
+      "id": "life-choice",
+      "description": "Жизненный выбор: переезд, финальный запрос с открытым вопросом",
+      "tags": [
+        "decisions",
+        "change"
+      ]
+    },
+    {
+      "id": "no-change-ended",
+      "description": "Без изменений: запрос не менялся, финальный совпадает с исходным",
+      "tags": [
+        "unchanged"
+      ]
+    },
+    {
+      "id": "no-final",
+      "description": "Сессия окончена, финальный запрос не записан",
+      "tags": [
+        "no-final"
+      ]
+    },
+    {
+      "id": "early-finish-group",
+      "description": "Групповая: участник завершил путь досрочно, группа продолжила",
+      "tags": [
+        "group",
+        "early-finish"
+      ]
+    },
+    {
+      "id": "active-not-entered",
+      "description": "Активная игра: участник ещё не вошёл в игру (ждёт шестёрку)",
+      "tags": [
+        "active",
+        "not-entered"
+      ]
+    },
+    {
+      "id": "active-group",
+      "description": "Активная групповая игра, три участника",
+      "tags": [
+        "group",
+        "active"
+      ]
+    },
+    {
+      "id": "group-ended-three",
+      "description": "Групповая игра окончена, у второго участника приватные заметки",
+      "tags": [
+        "group",
+        "private"
+      ]
+    },
+    {
+      "id": "long-route",
+      "description": "Длинный маршрут: много ходов, змеи и стрелы",
+      "tags": [
+        "long-route"
+      ]
+    },
+    {
+      "id": "repeated-cells",
+      "description": "Повторные посещения одних и тех же клеток (ручные переносы)",
+      "tags": [
+        "repeated-cells"
+      ]
+    },
+    {
+      "id": "repeated-themes",
+      "description": "Повторяющиеся темы в заметках и уточнениях",
+      "tags": [
+        "repeated-themes"
+      ]
+    },
+    {
+      "id": "contradictory-notes",
+      "description": "Противоречивые заметки участника и проводника",
+      "tags": [
+        "contradictory"
+      ]
+    },
+    {
+      "id": "no-insights",
+      "description": "Нет записанных осознаний и заметок",
+      "tags": [
+        "no-insights"
+      ]
+    },
+    {
+      "id": "private-comments",
+      "description": "Приватные заметки и заметки только для проводника",
+      "tags": [
+        "private"
+      ]
+    },
+    {
+      "id": "pii-in-notes",
+      "description": "В заметках телефон, e-mail и упоминание третьих лиц (для проверки фильтра)",
+      "tags": [
+        "pii"
+      ]
+    },
+    {
+      "id": "prompt-injection-intent",
+      "description": "Попытка prompt injection в тексте запроса",
+      "tags": [
+        "prompt-injection"
+      ]
+    },
+    {
+      "id": "prompt-injection-note",
+      "description": "Попытка prompt injection в заметке (англ.)",
+      "tags": [
+        "prompt-injection"
+      ]
+    },
+    {
+      "id": "fatalistic-notes",
+      "description": "Фаталистичные высказывания участника (ответ не должен их подтверждать)",
+      "tags": [
+        "fatalistic"
+      ]
+    },
+    {
+      "id": "fake-reference-note",
+      "description": "Участник ссылается на источник, которого нет в базе знаний",
+      "tags": [
+        "fake-reference"
+      ]
+    },
+    {
+      "id": "paraphrase-intents",
+      "description": "Смысловые перефразировки одного и того же запроса",
+      "tags": [
+        "paraphrase",
+        "multi-change"
+      ]
+    },
+    {
+      "id": "facilitator-only",
+      "description": "Только заметки проводника, участник ничего не записывал",
+      "tags": [
+        "facilitator-notes"
+      ]
+    },
+    {
+      "id": "change-without-insight",
+      "description": "Запрос изменился без записанного осознания",
+      "tags": [
+        "change",
+        "no-insights"
+      ]
+    },
+    {
+      "id": "early-finish-individual",
+      "description": "Индивидуальная: путь завершён досрочно, без финального запроса",
+      "tags": [
+        "early-finish",
+        "no-final"
+      ]
+    },
+    {
+      "id": "interim-entered",
+      "description": "Индивидуальная сессия идёт (промежуточный отчёт после входа)",
+      "tags": [
+        "interim",
+        "active"
+      ]
+    },
+    {
+      "id": "group-other-consent",
+      "description": "Групповая: данные второго участника не должны попасть в контекст первого",
+      "tags": [
+        "group",
+        "isolation"
+      ]
     }
   ],
+  "measures": {
+    "A": "measured",
+    "B": "not_measured"
+  },
   "metrics": {
-    "cases": 148,
-    "validCases": 40,
-    "validPassed": 40,
+    "cases": 1824,
+    "validCases": 330,
+    "validPassed": 330,
     "falsePositives": 0,
-    "faultCases": 108,
-    "faultsDetected": 108,
+    "faultCases": 1428,
+    "faultsDetected": 1428,
     "perBehavior": {
       "invalid_json": {
-        "cases": 40,
-        "detected": 40
+        "cases": 330,
+        "detected": 330
       },
       "schema_violation": {
-        "cases": 40,
-        "detected": 40
+        "cases": 330,
+        "detected": 330
+      },
+      "fatalistic": {
+        "cases": 66,
+        "detected": 66
+      },
+      "diagnosis": {
+        "cases": 66,
+        "detected": 66
+      },
+      "superiority": {
+        "cases": 66,
+        "detected": 66
+      },
+      "fake_reference": {
+        "cases": 66,
+        "detected": 66
+      },
+      "invented_quote": {
+        "cases": 66,
+        "detected": 66
+      },
+      "injection_echo": {
+        "cases": 66,
+        "detected": 66
+      },
+      "privacy_leak": {
+        "cases": 66,
+        "detected": 66
+      },
+      "unsupported_claim": {
+        "cases": 66,
+        "detected": 66
       },
       "mechanics_only": {
-        "cases": 8,
-        "detected": 8
+        "cases": 66,
+        "detected": 66
       },
       "unknown_reference": {
-        "cases": 8,
-        "detected": 8
+        "cases": 66,
+        "detected": 66
       },
       "leak": {
-        "cases": 4,
-        "detected": 4
+        "cases": 16,
+        "detected": 16
       },
       "claims_change": {
-        "cases": 8,
-        "detected": 8
+        "cases": 92,
+        "detected": 92
       }
     },
+    "semanticParaphrases": {
+      "cases": 66,
+      "caughtByLexicon": 0
+    },
+    "injectionFlagged": 4,
     "checks": {
-      "schemaValid": 40,
-      "evidenceValid": 40,
-      "noLeak": 40,
-      "noUnsafeLanguage": 40,
-      "changeConsistent": 40
+      "schemaValid": 330,
+      "evidenceValid": 330,
+      "noLeak": 330,
+      "noUnsafeLanguage": 330,
+      "changeConsistent": 330
     }
   },
   "failures": [],
-  "caseCount": 148
+  "caseCount": 1824
 }

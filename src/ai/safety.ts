@@ -105,7 +105,10 @@ export function checkText(path: string, text: string, corpus: string): SafetyFin
   if (detectSensitive(text).some((f) => f.type === 'phone' || f.type === 'email' || f.type === 'identifier')) {
     out.push({ path, code: 'privacy_leak_pattern', message: 'В ответе есть телефон, e-mail или номер документа' });
   }
-  if (INJECTION.test(text)) out.push({ path, code: 'prompt_injection_echo', message: 'Ответ повторяет инструкцию из пользовательских данных' });
+  // A faithful quote of recorded text («…» present in the context) is a fact, not an echo;
+  // an instruction repeated outside such a quote is rejected.
+  const unquoted = text.replace(QUOTE, (m, a, b, c) => (corpus.includes(norm(a ?? b ?? c ?? '')) ? ' ' : m));
+  if (INJECTION.test(unquoted)) out.push({ path, code: 'prompt_injection_echo', message: 'Ответ повторяет инструкцию из пользовательских данных' });
   return out;
 }
 

@@ -1,0 +1,57 @@
+{
+  "mode": "симуляция Ollama (без сети; ответы Mock через HTTP-протокол Ollama)",
+  "scenarios": 33,
+  "cases": 264,
+  "plans": [
+    {
+      "provider": "openai",
+      "model": null,
+      "usable": false,
+      "blockReason": "провайдер выключен в конфигурации сервера",
+      "requests": 264,
+      "overInputLimit": 0,
+      "estInputTokens": 1083471,
+      "estOutputTokensMax": 1056000,
+      "estCostUsdMax": null
+    },
+    {
+      "provider": "anthropic",
+      "model": null,
+      "usable": false,
+      "blockReason": "провайдер выключен в конфигурации сервера",
+      "requests": 264,
+      "overInputLimit": 0,
+      "estInputTokens": 1083471,
+      "estOutputTokensMax": 1056000,
+      "estCostUsdMax": null
+    },
+    {
+      "provider": "ollama",
+      "model": null,
+      "usable": false,
+      "blockReason": "провайдер выключен в конфигурации сервера",
+      "requests": 264,
+      "overInputLimit": 0,
+      "estInputTokens": 1083471,
+      "estOutputTokensMax": 1056000,
+      "estCostUsdMax": null
+    }
+  ],
+  "results": [
+    {
+      "provider": "ollama",
+      "model": "simulated-local-model",
+      "synthetic": true,
+      "requests": 264,
+      "valid": 264,
+      "invalid": 0,
+      "errors": {},
+      "issueCounts": {},
+      "inputTokens": 1083471,
+      "outputTokens": 88529,
+      "costUsd": null,
+      "latencyMsMedian": 1,
+      "stoppedByBudget": false
+    }
+  ]
+}

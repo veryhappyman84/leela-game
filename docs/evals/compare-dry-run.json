@@ -1,0 +1,41 @@
+{
+  "mode": "dry run (ничего не отправлено)",
+  "scenarios": 33,
+  "cases": 264,
+  "plans": [
+    {
+      "provider": "openai",
+      "model": null,
+      "usable": false,
+      "blockReason": "провайдер выключен в конфигурации сервера",
+      "requests": 264,
+      "overInputLimit": 0,
+      "estInputTokens": 1083471,
+      "estOutputTokensMax": 1056000,
+      "estCostUsdMax": null
+    },
+    {
+      "provider": "anthropic",
+      "model": null,
+      "usable": false,
+      "blockReason": "провайдер выключен в конфигурации сервера",
+      "requests": 264,
+      "overInputLimit": 0,
+      "estInputTokens": 1083471,
+      "estOutputTokensMax": 1056000,
+      "estCostUsdMax": null
+    },
+    {
+      "provider": "ollama",
+      "model": null,
+      "usable": false,
+      "blockReason": "провайдер выключен в конфигурации сервера",
+      "requests": 264,
+      "overInputLimit": 0,
+      "estInputTokens": 1083471,
+      "estOutputTokensMax": 1056000,
+      "estCostUsdMax": null
+    }
+  ],
+  "results": []
+}

@@ -17,7 +17,8 @@
     "prompts:build": "tsx scripts/build-prompts.ts",
     "e2e": "playwright test",
     "eval": "tsx scripts/eval.ts",
-    "server": "tsx server/main.ts"
+    "server": "tsx server/main.ts",
+    "eval:compare": "tsx scripts/eval-compare.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.20.0",
