@@ -62,7 +62,7 @@ export type InterpretResult =
       sentContext: AiContext;
     };
 
-function kbQuery(ctx: AiContext, deps: ContextDeps, cell?: number) {
+export function kbQuery(ctx: AiContext, deps: ContextDeps, cell?: number) {
   if (cell) {
     const card = deps.content.cards.find((c) => c.id === cell);
     return { cells: [cell], themes: card?.philosophicalThemes ?? [], limit: 5 };
