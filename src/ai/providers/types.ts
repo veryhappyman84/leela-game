@@ -59,8 +59,12 @@ export interface LlmProvider {
   generate(req: LlmRequest, signal?: AbortSignal): Promise<LlmResponse>;
 }
 
+export type ProviderErrorCode =
+  | 'disabled' | 'network' | 'http' | 'parse' | 'config' | 'aborted'
+  | 'timeout' | 'auth' | 'rate_limited' | 'refused' | 'truncated' | 'limit';
+
 export class ProviderError extends Error {
-  constructor(message: string, readonly code: 'disabled' | 'network' | 'http' | 'parse' | 'config' | 'aborted') {
+  constructor(message: string, readonly code: ProviderErrorCode) {
     super(message);
   }
 }
