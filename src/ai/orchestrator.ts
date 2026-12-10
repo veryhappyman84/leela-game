@@ -6,6 +6,7 @@ import { buildJourneyContext, type ContextDeps } from '../reports/journeyContext
 import { aiContextHash, buildAiContext, type AiContext } from './contextBuilder';
 import { checkGate, DEFAULT_AI_POLICY, GATE_MESSAGES, type AiPolicy, type GateReason } from './policy';
 import { hiddenTextsFor, pseudonymize } from './privacy';
+import { redactContext, type RedactionDecision } from './pii';
 import { renderPrompt } from './prompts/render';
 import type { LlmProvider } from './providers/types';
 import { ProviderError } from './providers/types';
@@ -35,6 +36,8 @@ export interface InterpretRequest {
   cell?: number;
   qualityReview?: boolean;
   signal?: AbortSignal;
+  /** Facilitator's redactions of the copy that is sent (originals untouched). */
+  redactions?: readonly RedactionDecision[];
 }
 
 export interface InterpretMeta {
@@ -89,6 +92,7 @@ export async function interpretJourney(req: InterpretRequest): Promise<Interpret
     sent = p.context;
     hidden.push(...p.replacedNames.filter((n) => n.length >= 8));
   }
+  if (req.redactions?.length) sent = redactContext(sent, req.redactions);
 
   const hits: KbHit[] = retrieveKb(kbQuery(sent, req.deps, req.cell));
   const rendered = renderPrompt({ task: req.task, aiContext: sent, kbHits: hits, extra: req.cell ? { cell: req.cell } : undefined });

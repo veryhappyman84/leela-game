@@ -14,6 +14,7 @@ import { formatDurationMs, t, type MessageKey } from '../i18n';
 import { repoCtx } from '../ui/appContext';
 import { PermissionEditor } from '../ui/forms';
 import { ReportView } from '../ui/ReportView';
+import { ExternalPreviewPanel } from '../ui/ExternalPreviewPanel';
 import { STATUS_RU, TRANSITION_RU, VISIBILITY_RU, fmtTime } from '../ui/labels';
 import { downloadJson } from './SessionsPage';
 
@@ -274,6 +275,7 @@ function Reports({ bundle, participantId, onChange }: { bundle: SessionBundle; p
       <p className="muted small">Локальные отчёты составляются приложением детерминированно, без LLM и без сети. Данные никуда не передаются.
         Кнопка «AI-отчёт: тестовый Mock» проверяет конвейер AI-отчёта на тестовом провайдере: ответ формируется без ИИ и без сети, внешние провайдеры выключены.</p>
       {error && <p role="alert" className="error">{error}</p>}
+      <ExternalPreviewPanel bundle={bundle} participantId={participantId} audience={audience} deps={deps} />
       {reports.length === 0 ? <p className="muted">Версий отчёта пока нет.</p> : (
         <>
           <h3>История версий</h3>

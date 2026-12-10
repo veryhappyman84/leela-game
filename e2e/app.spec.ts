@@ -195,6 +195,13 @@ test('stage C: intent evolution, timeline, statistics, report versions, PDF offl
   await expect(page.getByTestId('ai-report-tag')).toContainText('Mock, не ИИ');
   await expect(page.getByTestId('report-view')).toContainText('Тестовый ответ Mock-провайдера');
   await expect(page.getByTestId('report-view')).toContainText('Гипотезы ИИ, а не факты');
+
+  // K10: preview of the context that would leave the device (pseudonymised; sending disabled)
+  await page.getByTestId('external-preview').locator('summary').click();
+  await expect(page.getByTestId('preview-json')).toContainText('"alias": "Участник"');
+  await expect(page.getByTestId('preview-json')).not.toContainText('Анна'); // real name replaced by alias
+  await expect(page.getByTestId('preview-json')).not.toContainText('Понять отношения'); // no other participant's data
+  await expect(page.getByRole('button', { name: /Отправить \(недоступно/ })).toBeDisabled();
   await context.setOffline(false);
 });
 
