@@ -1,0 +1,1042 @@
+{
+ "knowledgeBase": "leela-philosophy-kb",
+ "version": "1.0.0-draft",
+ "editorialStatus": "Редакционный черновик. Все записи — собственный пересказ без цитат; ссылки на главы и стихи требуют проверки специалистом. Записи не меняют правила игры.",
+ "entries": [
+  {
+   "id": "bg.2.47",
+   "sourceId": "bhagavad-gita",
+   "reference": "2.47",
+   "school": "Синтез Гиты",
+   "summary": {
+    "ru": "Кришна говорит Арджуне, что человеку принадлежит право на действие, но не на его плоды; не следует ни действовать ради результата, ни уходить в бездействие.",
+    "en": "Krishna tells Arjuna that one has a claim to action but not to its fruits; one should neither act for the result nor withdraw into inaction."
+   },
+   "modernLink": {
+    "ru": "Может поддержать вопрос участника о действии без привязанности к результату.",
+    "en": "May support the participant's question about acting without attachment to results."
+   },
+   "cells": [
+    19,
+    27,
+    10
+   ],
+   "themes": [
+    "dharma_moral_choice"
+   ],
+   "keywords": [
+    "действие",
+    "результат",
+    "плоды",
+    "привязанность",
+    "карма",
+    "action",
+    "fruits",
+    "attachment"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "bg.2.62-63",
+   "sourceId": "bhagavad-gita",
+   "reference": "2.62–2.63",
+   "school": "Синтез Гиты",
+   "summary": {
+    "ru": "Тот, кто постоянно думает о предметах чувств, привязывается к ним; из привязанности рождается желание, из желания — гнев, из гнева — помрачение, затем утрата памяти и способности различать.",
+    "en": "Dwelling on sense objects breeds attachment; attachment gives rise to desire, desire to anger, anger to delusion, then loss of memory and of discrimination."
+   },
+   "modernLink": {
+    "ru": "Может помочь проводнику обсудить цепочку «желание — гнев — заблуждение» как тему, а не как диагноз.",
+    "en": "May help the facilitator discuss the desire–anger–delusion chain as a theme, not a diagnosis."
+   },
+   "cells": [
+    3,
+    4,
+    6,
+    8,
+    9
+   ],
+   "themes": [
+    "desire_obstacles"
+   ],
+   "keywords": [
+    "гнев",
+    "желание",
+    "привязанность",
+    "заблуждение",
+    "anger",
+    "desire",
+    "delusion"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "bg.3.35",
+   "sourceId": "bhagavad-gita",
+   "reference": "3.35",
+   "school": "Синтез Гиты",
+   "summary": {
+    "ru": "Лучше исполнять свою собственную дхарму, пусть несовершенно, чем чужую, пусть и хорошо.",
+    "en": "Better to follow one's own dharma imperfectly than another's well."
+   },
+   "modernLink": {
+    "ru": "Может поддержать размышление о собственном пути и выборе.",
+    "en": "May support reflection on one's own path and choices."
+   },
+   "cells": [
+    22,
+    28,
+    29
+   ],
+   "themes": [
+    "dharma_moral_choice"
+   ],
+   "keywords": [
+    "дхарма",
+    "свой путь",
+    "долг",
+    "выбор",
+    "dharma",
+    "duty",
+    "choice"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "bg.14.5-8",
+   "sourceId": "bhagavad-gita",
+   "reference": "14.5–14.8",
+   "school": "Синтез Гиты",
+   "summary": {
+    "ru": "Саттва, раджас и тамас, рождённые из природы, связывают воплощённого: саттва — привязанностью к счастью и знанию, раджас — к деятельности, тамас — небрежностью, леностью и сном.",
+    "en": "Sattva, rajas and tamas, born of nature, bind the embodied: sattva through attachment to happiness and knowledge, rajas to activity, tamas through negligence, sloth and sleep."
+   },
+   "modernLink": {
+    "ru": "Может помочь назвать качество состояния участника, не оценивая его.",
+    "en": "May help name the quality of a state without judging it."
+   },
+   "cells": [
+    70,
+    71,
+    72
+   ],
+   "themes": [
+    "three_gunas"
+   ],
+   "keywords": [
+    "гуны",
+    "саттва",
+    "раджас",
+    "тамас",
+    "gunas",
+    "sattva",
+    "rajas",
+    "tamas"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "bg.2.14",
+   "sourceId": "bhagavad-gita",
+   "reference": "2.14",
+   "school": "Синтез Гиты",
+   "summary": {
+    "ru": "Соприкосновения чувств с объектами приносят холод и жар, удовольствие и боль; они приходят и уходят, их следует терпеливо переносить.",
+    "en": "Contacts of the senses with objects bring cold and heat, pleasure and pain; they come and go and are to be endured."
+   },
+   "modernLink": {
+    "ru": "Может поддержать тему непостоянства чувственного опыта.",
+    "en": "May support the theme of the impermanence of sensory experience."
+   },
+   "cells": [
+    5,
+    9,
+    33,
+    34,
+    53
+   ],
+   "themes": [
+    "material_sensory"
+   ],
+   "keywords": [
+    "чувства",
+    "удовольствие",
+    "боль",
+    "непостоянство",
+    "senses",
+    "pleasure",
+    "pain"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "bg.6.5-6",
+   "sourceId": "bhagavad-gita",
+   "reference": "6.5–6.6",
+   "school": "Синтез Гиты",
+   "summary": {
+    "ru": "Человеку следует поднимать себя собственными усилиями и не принижать себя: для того, кто владеет собой, его «я» — друг, для того, кто не владеет, — враг.",
+    "en": "One should lift oneself by oneself and not degrade oneself: the self is a friend to one who has mastered it and an enemy to one who has not."
+   },
+   "modernLink": {
+    "ru": "Может поддержать тему самодисциплины и опоры на себя.",
+    "en": "May support the theme of self-discipline and self-reliance."
+   },
+   "cells": [
+    50,
+    41,
+    43
+   ],
+   "themes": [
+    "knowledge_discipline"
+   ],
+   "keywords": [
+    "самодисциплина",
+    "усилие",
+    "ум",
+    "self-discipline",
+    "effort",
+    "mind"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "bg.12.13-14",
+   "sourceId": "bhagavad-gita",
+   "reference": "12.13–12.14",
+   "school": "Синтез Гиты",
+   "summary": {
+    "ru": "Кришне дорог преданный, который ни к кому не питает ненависти, дружелюбен и сострадателен, свободен от чувства «моё» и от самомнения, ровен в радости и горе.",
+    "en": "Dear to Krishna is the devotee who hates no being, is friendly and compassionate, free from possessiveness and conceit, even in joy and sorrow."
+   },
+   "modernLink": {
+    "ru": "Может поддержать тему сострадания и преданности.",
+    "en": "May support the themes of compassion and devotion."
+   },
+   "cells": [
+    54,
+    17,
+    55
+   ],
+   "themes": [
+    "knowledge_discipline",
+    "dharma_moral_choice"
+   ],
+   "keywords": [
+    "преданность",
+    "сострадание",
+    "дружелюбие",
+    "devotion",
+    "compassion"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "bg.16.21",
+   "sourceId": "bhagavad-gita",
+   "reference": "16.21",
+   "school": "Синтез Гиты",
+   "summary": {
+    "ru": "Вожделение, гнев и жадность названы тремя вратами, ведущими к гибели; их следует оставить.",
+    "en": "Lust, anger and greed are called the three gates leading to ruin; they should be abandoned."
+   },
+   "modernLink": {
+    "ru": "Может поддержать разговор о внутренних препятствиях.",
+    "en": "May support a conversation about inner obstacles."
+   },
+   "cells": [
+    3,
+    4,
+    8
+   ],
+   "themes": [
+    "desire_obstacles"
+   ],
+   "keywords": [
+    "вожделение",
+    "гнев",
+    "жадность",
+    "lust",
+    "anger",
+    "greed"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "isha.1",
+   "sourceId": "isha-upanishad",
+   "reference": "1",
+   "school": "Веданта",
+   "summary": {
+    "ru": "Всё в этом изменчивом мире пронизано Владыкой; наслаждайся через отречение и не желай чужого богатства.",
+    "en": "All in this changing world is pervaded by the Lord; enjoy through renunciation and do not covet another's wealth."
+   },
+   "modernLink": {
+    "ru": "Может поддержать тему щедрости и отказа от присвоения.",
+    "en": "May support the theme of generosity and non-possessiveness."
+   },
+   "cells": [
+    4,
+    20,
+    8
+   ],
+   "themes": [
+    "desire_obstacles",
+    "dharma_moral_choice"
+   ],
+   "keywords": [
+    "отречение",
+    "жадность",
+    "щедрость",
+    "renunciation",
+    "greed",
+    "generosity"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "katha.1.2.1-2",
+   "sourceId": "katha-upanishad",
+   "reference": "1.2.1–1.2.2",
+   "school": "Веданта",
+   "summary": {
+    "ru": "Благое (шрея) и приятное (прея) — разные пути; мудрый, взвесив их, выбирает благое, а неразумный выбирает приятное ради житейской выгоды.",
+    "en": "The good (shreyas) and the pleasant (preyas) are different paths; the wise, weighing them, choose the good, the unwise choose the pleasant for worldly gain."
+   },
+   "modernLink": {
+    "ru": "Может поддержать вопрос о выборе между приятным и благим.",
+    "en": "May support the question of choosing between the pleasant and the good."
+   },
+   "cells": [
+    46,
+    25,
+    24,
+    30
+   ],
+   "themes": [
+    "dharma_moral_choice",
+    "knowledge_discipline"
+   ],
+   "keywords": [
+    "выбор",
+    "благое",
+    "приятное",
+    "различение",
+    "choice",
+    "good",
+    "pleasant"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "katha.1.3.3-4",
+   "sourceId": "katha-upanishad",
+   "reference": "1.3.3–1.3.4",
+   "school": "Веданта",
+   "summary": {
+    "ru": "Атман сравнивается с хозяином колесницы: тело — колесница, разум — возничий, ум — поводья, чувства — кони, а предметы чувств — их дороги.",
+    "en": "The Self is likened to the lord of a chariot: the body is the chariot, intellect the charioteer, mind the reins, the senses the horses, sense objects their roads."
+   },
+   "modernLink": {
+    "ru": "Может помочь описать отношения ума, чувств и различения.",
+    "en": "May help describe the relation of mind, senses and discernment."
+   },
+   "cells": [
+    46,
+    60,
+    61,
+    9
+   ],
+   "themes": [
+    "knowledge_discipline"
+   ],
+   "keywords": [
+    "колесница",
+    "ум",
+    "разум",
+    "чувства",
+    "chariot",
+    "mind",
+    "intellect",
+    "senses"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "mandukya.2-7",
+   "sourceId": "mandukya-upanishad",
+   "reference": "2–7",
+   "school": "Адвайта-веданта",
+   "summary": {
+    "ru": "Атман описан через четыре состояния: бодрствование, сновидение, глубокий сон и четвёртое (турия), которое не является ни одним из трёх.",
+    "en": "The Self is described through four states: waking, dreaming, deep sleep and the fourth (turiya), which is none of the three."
+   },
+   "modernLink": {
+    "ru": "Может поддержать разговор о высших состояниях сознания как о философской теме.",
+    "en": "May support discussion of higher states of consciousness as a philosophical theme."
+   },
+   "cells": [
+    65,
+    68,
+    69,
+    15
+   ],
+   "themes": [
+    "higher_states_liberation"
+   ],
+   "keywords": [
+    "состояния сознания",
+    "турия",
+    "сон",
+    "turiya",
+    "states of consciousness"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "mandukya.1",
+   "sourceId": "mandukya-upanishad",
+   "reference": "1",
+   "school": "Адвайта-веданта",
+   "summary": {
+    "ru": "Слог Ом описан как всё сущее: прошлое, настоящее, будущее и то, что за пределами трёх времён.",
+    "en": "The syllable Om is described as all that is: past, present, future and what lies beyond the three times."
+   },
+   "modernLink": {
+    "ru": "Может поддержать тему изначальной вибрации.",
+    "en": "May support the theme of primal vibration."
+   },
+   "cells": [
+    56
+   ],
+   "themes": [
+    "knowledge_discipline"
+   ],
+   "keywords": [
+    "Ом",
+    "звук",
+    "вибрация",
+    "Om",
+    "sound",
+    "vibration"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "taittiriya.2.1-5",
+   "sourceId": "taittiriya-upanishad",
+   "reference": "2.1–2.5",
+   "school": "Веданта",
+   "summary": {
+    "ru": "Описаны пять оболочек человека: состоящая из пищи, из жизненного дыхания, из ума, из познания и из блаженства.",
+    "en": "Five sheaths of the person are described: made of food, of vital breath, of mind, of understanding and of bliss."
+   },
+   "modernLink": {
+    "ru": "Может помочь соотнести уровни опыта — от телесного до блаженства.",
+    "en": "May help relate levels of experience, from bodily to bliss."
+   },
+   "cells": [
+    5,
+    38,
+    41,
+    45,
+    66
+   ],
+   "themes": [
+    "harmony_vital_energy",
+    "higher_states_liberation"
+   ],
+   "keywords": [
+    "оболочки",
+    "коши",
+    "тело",
+    "прана",
+    "блаженство",
+    "sheaths",
+    "prana",
+    "bliss"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "brihad.1.3.28",
+   "sourceId": "brihadaranyaka-upanishad",
+   "reference": "1.3.28",
+   "school": "Веданта",
+   "summary": {
+    "ru": "Приводится молитва о том, чтобы быть ведомым от нереального к реальному, от тьмы к свету, от смерти к бессмертию.",
+    "en": "A prayer asks to be led from the unreal to the real, from darkness to light, from death to immortality."
+   },
+   "modernLink": {
+    "ru": "Может поддержать тему перехода от неведения к ясности.",
+    "en": "May support the theme of moving from ignorance to clarity."
+   },
+   "cells": [
+    63,
+    59,
+    44,
+    2
+   ],
+   "themes": [
+    "identity_illusion",
+    "higher_states_liberation"
+   ],
+   "keywords": [
+    "тьма",
+    "свет",
+    "реальность",
+    "неведение",
+    "darkness",
+    "light",
+    "reality"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "brihad.4.4.5",
+   "sourceId": "brihadaranyaka-upanishad",
+   "reference": "4.4.5",
+   "school": "Веданта",
+   "summary": {
+    "ru": "Каково желание человека, такова его решимость; какова решимость, таково и действие; каково действие, таким он и становится.",
+    "en": "As is one's desire, so is one's resolve; as is the resolve, so is the deed; as is the deed, so one becomes."
+   },
+   "modernLink": {
+    "ru": "Может поддержать размышление о связи намерения и действия.",
+    "en": "May support reflection on the link between intention and action."
+   },
+   "cells": [
+    3,
+    4,
+    19,
+    10
+   ],
+   "themes": [
+    "desire_obstacles",
+    "dharma_moral_choice"
+   ],
+   "keywords": [
+    "желание",
+    "намерение",
+    "действие",
+    "карма",
+    "desire",
+    "intention",
+    "deed"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "chandogya.6.8.7",
+   "sourceId": "chandogya-upanishad",
+   "reference": "6.8.7",
+   "school": "Адвайта-веданта",
+   "summary": {
+    "ru": "Уддалака учит сына Шветакету, что тончайшая сущность всего мира есть и его собственная сущность (махавакья «тат твам аси»).",
+    "en": "Uddalaka teaches his son Shvetaketu that the subtlest essence of the whole world is his own essence too (the mahavakya 'tat tvam asi')."
+   },
+   "modernLink": {
+    "ru": "Может поддержать тему идентичности и того, что человек считает своим «я».",
+    "en": "May support the theme of identity and what one takes to be oneself."
+   },
+   "cells": [
+    68,
+    1,
+    2,
+    55
+   ],
+   "themes": [
+    "identity_illusion",
+    "higher_states_liberation"
+   ],
+   "keywords": [
+    "идентичность",
+    "сущность",
+    "identity",
+    "self",
+    "essence"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "chandogya.7.23-24",
+   "sourceId": "chandogya-upanishad",
+   "reference": "7.23–7.24",
+   "school": "Веданта",
+   "summary": {
+    "ru": "Счастье — в бесконечном (бхуман), в малом счастья нет; бесконечное — там, где не видят, не слышат и не познают ничего иного.",
+    "en": "Happiness lies in the infinite (bhuman); there is none in the small; the infinite is where one sees, hears and knows nothing else."
+   },
+   "modernLink": {
+    "ru": "Может поддержать тему радости и блаженства.",
+    "en": "May support the themes of joy and bliss."
+   },
+   "cells": [
+    62,
+    66,
+    18
+   ],
+   "themes": [
+    "higher_states_liberation",
+    "harmony_vital_energy"
+   ],
+   "keywords": [
+    "счастье",
+    "радость",
+    "бесконечное",
+    "happiness",
+    "joy",
+    "infinite"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "ys.1.2",
+   "sourceId": "yoga-sutras",
+   "reference": "1.2",
+   "school": "Йога",
+   "summary": {
+    "ru": "Йога определяется как прекращение колебаний (вритти) ума.",
+    "en": "Yoga is defined as the cessation of the fluctuations (vritti) of the mind."
+   },
+   "modernLink": {
+    "ru": "Может поддержать тему ясности и успокоения ума.",
+    "en": "May support the theme of clarity and a settled mind."
+   },
+   "cells": [
+    36,
+    47,
+    50
+   ],
+   "themes": [
+    "knowledge_discipline",
+    "harmony_vital_energy"
+   ],
+   "keywords": [
+    "ум",
+    "ясность",
+    "вритти",
+    "mind",
+    "clarity",
+    "vritti"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "ys.1.12-15",
+   "sourceId": "yoga-sutras",
+   "reference": "1.12–1.15",
+   "school": "Йога",
+   "summary": {
+    "ru": "Колебания ума сдерживаются практикой (абхьяса) и бесстрастием (вайрагья); описано, что понимается под каждым из них.",
+    "en": "The fluctuations of the mind are restrained by practice (abhyasa) and dispassion (vairagya); each is then described."
+   },
+   "modernLink": {
+    "ru": "Может поддержать тему регулярной практики и отпускания.",
+    "en": "May support the theme of steady practice and letting go."
+   },
+   "cells": [
+    50,
+    37,
+    45
+   ],
+   "themes": [
+    "knowledge_discipline"
+   ],
+   "keywords": [
+    "практика",
+    "бесстрастие",
+    "дисциплина",
+    "practice",
+    "dispassion"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "ys.1.33",
+   "sourceId": "yoga-sutras",
+   "reference": "1.33",
+   "school": "Йога",
+   "summary": {
+    "ru": "Ум проясняется, если культивировать дружелюбие к счастливым, сострадание к страдающим, радость за добродетельных и беспристрастие к недобродетельным.",
+    "en": "The mind becomes clear by cultivating friendliness toward the happy, compassion toward the suffering, gladness toward the virtuous and equanimity toward the non-virtuous."
+   },
+   "modernLink": {
+    "ru": "Может поддержать разговор о зависти, неприязни и сострадании.",
+    "en": "May support a conversation about envy, aversion and compassion."
+   },
+   "cells": [
+    17,
+    12,
+    16,
+    36
+   ],
+   "themes": [
+    "dharma_moral_choice",
+    "desire_obstacles"
+   ],
+   "keywords": [
+    "сострадание",
+    "зависть",
+    "дружелюбие",
+    "равностность",
+    "compassion",
+    "envy",
+    "equanimity"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "ys.2.3-9",
+   "sourceId": "yoga-sutras",
+   "reference": "2.3–2.9",
+   "school": "Йога",
+   "summary": {
+    "ru": "Названы пять омрачений (клеш): неведение, отождествление «я есмь», влечение, отвращение и цепляние за жизнь; неведение — почва для остальных.",
+    "en": "Five afflictions (kleshas) are named: ignorance, I-am-ness, attraction, aversion and clinging to life; ignorance is the field for the rest."
+   },
+   "modernLink": {
+    "ru": "Может помочь назвать препятствие как философскую категорию.",
+    "en": "May help name an obstacle as a philosophical category."
+   },
+   "cells": [
+    44,
+    55,
+    16,
+    8,
+    2,
+    6
+   ],
+   "themes": [
+    "identity_illusion",
+    "desire_obstacles"
+   ],
+   "keywords": [
+    "клеши",
+    "неведение",
+    "эгоизм",
+    "отвращение",
+    "kleshas",
+    "ignorance",
+    "ego",
+    "aversion"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "ys.2.30-31",
+   "sourceId": "yoga-sutras",
+   "reference": "2.30–2.31",
+   "school": "Йога",
+   "summary": {
+    "ru": "Перечислены пять ям: ненасилие, правдивость, неприсвоение чужого, воздержанность (брахмачарья) и нестяжательство.",
+    "en": "Five yamas are listed: non-violence, truthfulness, non-stealing, continence (brahmacharya) and non-possessiveness."
+   },
+   "modernLink": {
+    "ru": "Может поддержать разговор о нравственном выборе.",
+    "en": "May support a conversation about moral choice."
+   },
+   "cells": [
+    52,
+    4,
+    20,
+    29
+   ],
+   "themes": [
+    "dharma_moral_choice",
+    "desire_obstacles"
+   ],
+   "keywords": [
+    "ямы",
+    "ненасилие",
+    "правдивость",
+    "нестяжательство",
+    "yamas",
+    "non-violence",
+    "truthfulness"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "ys.2.33",
+   "sourceId": "yoga-sutras",
+   "reference": "2.33",
+   "school": "Йога",
+   "summary": {
+    "ru": "Когда беспокоят неблагие мысли, следует культивировать противоположные им.",
+    "en": "When disturbed by unwholesome thoughts, one should cultivate their opposites."
+   },
+   "modernLink": {
+    "ru": "Может поддержать тему работы с негативными мыслями без оценки человека.",
+    "en": "May support working with negative thoughts without judging the person."
+   },
+   "cells": [
+    61,
+    60,
+    26,
+    3
+   ],
+   "themes": [
+    "desire_obstacles",
+    "knowledge_discipline"
+   ],
+   "keywords": [
+    "мысли",
+    "противоположное",
+    "интеллект",
+    "thoughts",
+    "opposite"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "sk.1",
+   "sourceId": "samkhya-karika",
+   "reference": "1",
+   "school": "Санкхья",
+   "summary": {
+    "ru": "Исследование начинается из-за угнетённости тремя видами страдания и стремления найти средство его устранить.",
+    "en": "Inquiry begins from being oppressed by the three kinds of suffering and seeking the means to remove it."
+   },
+   "modernLink": {
+    "ru": "Может поддержать разговор о страдании как начале поиска.",
+    "en": "May support discussing suffering as the start of inquiry."
+   },
+   "cells": [
+    35,
+    26
+   ],
+   "themes": [
+    "desire_obstacles"
+   ],
+   "keywords": [
+    "страдание",
+    "поиск",
+    "исследование",
+    "suffering",
+    "inquiry"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "sk.12-13",
+   "sourceId": "samkhya-karika",
+   "reference": "12–13",
+   "school": "Санкхья",
+   "summary": {
+    "ru": "Саттва — лёгкая и освещающая, раджас — побуждающая и подвижная, тамас — тяжёлая и окутывающая; они действуют сообща, как фитиль, масло и пламя светильника.",
+    "en": "Sattva is light and illuminating, rajas stimulating and mobile, tamas heavy and enveloping; they work together like the wick, oil and flame of a lamp."
+   },
+   "modernLink": {
+    "ru": "Может помочь показать гуны как взаимодействующие, а не как ярлыки.",
+    "en": "May help show the gunas as interacting rather than as labels."
+   },
+   "cells": [
+    70,
+    71,
+    72
+   ],
+   "themes": [
+    "three_gunas"
+   ],
+   "keywords": [
+    "гуны",
+    "светильник",
+    "саттва",
+    "раджас",
+    "тамас",
+    "gunas",
+    "lamp"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "sk.3",
+   "sourceId": "samkhya-karika",
+   "reference": "3",
+   "school": "Санкхья",
+   "summary": {
+    "ru": "Изначальная природа (пракрити) не произведена; из неё развиваются махат и прочие начала; пуруша не производит и не произведён.",
+    "en": "Primal nature (prakriti) is unproduced; mahat and the other principles evolve from it; purusha neither produces nor is produced."
+   },
+   "modernLink": {
+    "ru": "Может поддержать тему проявленной природы.",
+    "en": "May support the theme of manifest nature."
+   },
+   "cells": [
+    64,
+    1,
+    69
+   ],
+   "themes": [
+    "higher_states_liberation",
+    "identity_illusion"
+   ],
+   "keywords": [
+    "пракрити",
+    "пуруша",
+    "природа",
+    "prakriti",
+    "purusha",
+    "nature"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "vc.sadhana-chatushtaya",
+   "sourceId": "vivekachudamani",
+   "reference": "прибл. 18–27 (нумерация различается по изданиям)",
+   "school": "Адвайта-веданта",
+   "summary": {
+    "ru": "Названы четыре предпосылки пути: различение вечного и невечного, бесстрастие, шесть добродетелей во главе со спокойствием и стремление к освобождению.",
+    "en": "Four prerequisites of the path are named: discrimination between eternal and non-eternal, dispassion, six virtues headed by calm, and longing for liberation."
+   },
+   "modernLink": {
+    "ru": "Может поддержать тему различения и правильного знания.",
+    "en": "May support the themes of discernment and right knowledge."
+   },
+   "cells": [
+    46,
+    45,
+    50,
+    37
+   ],
+   "themes": [
+    "knowledge_discipline"
+   ],
+   "keywords": [
+    "различение",
+    "бесстрастие",
+    "освобождение",
+    "discrimination",
+    "liberation"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "ag.1.11",
+   "sourceId": "ashtavakra-gita",
+   "reference": "1.11",
+   "school": "Адвайта-веданта",
+   "summary": {
+    "ru": "Тот, кто считает себя свободным, свободен, а кто считает себя связанным, связан: каков образ мыслей, таким человек и становится.",
+    "en": "One who considers oneself free is free, one who considers oneself bound is bound: as one thinks, so one becomes."
+   },
+   "modernLink": {
+    "ru": "Может поддержать тему того, как представление о себе влияет на опыт.",
+    "en": "May support the theme of how self-image shapes experience."
+   },
+   "cells": [
+    60,
+    61,
+    2,
+    68
+   ],
+   "themes": [
+    "identity_illusion",
+    "knowledge_discipline"
+   ],
+   "keywords": [
+    "свобода",
+    "мысль",
+    "самовосприятие",
+    "freedom",
+    "thought",
+    "self-image"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  },
+  {
+   "id": "nbs.2-3",
+   "sourceId": "narada-bhakti-sutras",
+   "reference": "2–3",
+   "school": "Бхакти",
+   "summary": {
+    "ru": "Бхакти определяется как высшая любовь к Божественному, по своей природе бессмертная.",
+    "en": "Bhakti is defined as supreme love for the Divine, immortal in nature."
+   },
+   "modernLink": {
+    "ru": "Может поддержать тему преданности и любви.",
+    "en": "May support the themes of devotion and love."
+   },
+   "cells": [
+    54,
+    17,
+    31
+   ],
+   "themes": [
+    "knowledge_discipline",
+    "harmony_vital_energy"
+   ],
+   "keywords": [
+    "бхакти",
+    "любовь",
+    "преданность",
+    "bhakti",
+    "love",
+    "devotion"
+   ],
+   "contentType": "own_paraphrase",
+   "verificationStatus": "needs_verification",
+   "affectsRules": false
+  }
+ ]
+}

@@ -6,6 +6,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { migrateSource } from '../src/content/migrations';
 import { validateBundle } from '../src/content/validate';
 import { validateBoardRules } from '../src/domain/boardRules';
+import { validateKb, rawKbEntries, rawKbSources } from '../src/kb';
 import { GENERATED_BUNDLE, SOURCE_BOARD, SOURCE_CELLS, SOURCE_THEMES } from './content-paths';
 
 let failed = false;
@@ -27,6 +28,11 @@ if (!existsSync(GENERATED_BUNDLE)) {
 const board = validateBoardRules(JSON.parse(readFileSync(SOURCE_BOARD, 'utf8')));
 console.log(`Board: status=${board.rules.status}, automatic classic mode allowed=${board.rules.automaticModeAllowed}`);
 for (const w of board.warnings) console.warn(`warning: ${w}`);
+
+const kbErrors = validateKb(rawKbSources, rawKbEntries, bundle.classifications.philosophicalThemes.themes.map((t) => t.key));
+console.log(`Knowledge base: ${(rawKbEntries as { entries: unknown[] }).entries.length} entries, all marked as editorial draft`);
+for (const e of kbErrors) console.error(`error: kb ${e}`);
+if (kbErrors.length) failed = true;
 
 console.log(failed ? 'RESULT: FAILED' : 'RESULT: OK');
 process.exit(failed ? 1 : 0);
