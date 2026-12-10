@@ -1,0 +1,128 @@
+import { expect, test, type Page } from '@playwright/test';
+
+async function createGroupSession(page: Page) {
+  await page.goto('/#/sessions/new');
+  await page.getByLabel('Название').fill('E2E группа');
+  await page.getByLabel('Групповая').check();
+  const sets = page.locator('fieldset', { hasText: 'Участник' });
+  await sets.nth(0).getByLabel('Имя или псевдоним').fill('Анна');
+  await sets.nth(0).getByLabel(/Исходный запрос/).fill('Найти направление в работе');
+  await sets.nth(1).getByLabel('Имя или псевдоним').fill('Борис');
+  await sets.nth(1).getByLabel(/Исходный запрос/).fill('Понять отношения');
+  await page.getByRole('button', { name: 'Создать сессию' }).click();
+  await expect(page.getByRole('heading', { name: 'E2E группа' })).toBeVisible();
+}
+
+async function roll(page: Page, d: number) {
+  await page.getByRole('group', { name: 'Значение кубика' }).getByRole('button', { name: String(d), exact: true }).click();
+  await page.getByRole('button', { name: 'Подтвердить ход' }).click();
+}
+
+test('catalog: 72 cards, search by number, IAST and Russian', async ({ page }) => {
+  await page.goto('/#/cards');
+  await expect(page.getByText('Найдено: 72')).toBeVisible();
+  const search = page.getByLabel('Поиск карточек');
+  await search.fill('54');
+  await expect(page.locator('.card-tile')).toHaveCount(1);
+  await search.fill('Bhakti');
+  await expect(page.locator('.card-tile', { hasText: 'Преданность' })).toBeVisible();
+  await search.fill('преданность');
+  await page.locator('.card-tile', { hasText: 'Преданность' }).click();
+  await expect(page.getByText('Bhaktiloka')).toBeVisible();
+  await page.getByLabel('Тема карточки').selectOption('career');
+  await expect(page.getByText('авторская подсказка, не проверенный комментарий')).toBeVisible();
+});
+
+test('works offline after first load (service worker cache)', async ({ page, context }) => {
+  await page.goto('/');
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload(); // let the SW take control
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('status').filter({ hasText: 'Офлайн' })).toBeVisible();
+  await page.getByRole('link', { name: 'Карточки' }).click();
+  await expect(page.getByText('Найдено: 72')).toBeVisible();
+  await page.goto('/#/cards/68');
+  await expect(page.getByText('Vaikuṇṭhaloka')).toBeVisible();
+  await context.setOffline(false);
+});
+
+test('group session: independent routes, correction, survives reload', async ({ page }) => {
+  page.on('dialog', (d) => d.accept());
+  await createGroupSession(page);
+  await page.getByRole('button', { name: 'Начать сессию' }).click();
+  await expect(page.getByTestId('session-status')).toHaveText('Идёт');
+
+  // Anna: 3 (no entry), 6 (entry 1→6), 4 → 10
+  await roll(page, 3);
+  await expect(page.getByTestId('player-status')).toHaveText('Ждёт входа');
+  await roll(page, 6);
+  await expect(page.getByTestId('player-position')).toContainText('6');
+  await roll(page, 4);
+  await expect(page.getByTestId('player-position')).toContainText('10');
+
+  // Boris is still waiting
+  await page.getByRole('tab', { name: 'Борис' }).click();
+  await expect(page.getByTestId('player-status')).toHaveText('Ждёт входа');
+  await expect(page.getByTestId('initial-intent')).toHaveText('Понять отношения');
+  await roll(page, 6);
+  await expect(page.getByTestId('player-position')).toContainText('6');
+
+  // Anna: cancel last move (4) → back to 6
+  await page.getByRole('tab', { name: 'Анна' }).click();
+  await page.getByTestId('journal-row').last().getByRole('button', { name: 'Отменить' }).click();
+  await expect(page.getByTestId('player-position')).toContainText('6');
+  await expect(page.getByTestId('journal-row').last()).toContainText('отменено');
+
+  // Note on a move
+  await page.getByTestId('journal-row').nth(1).getByRole('button', { name: /Заметка/ }).click();
+  await page.getByLabel('Текст заметки').fill('Ощущение начала');
+  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
+  await expect(page.getByText('Ощущение начала')).toBeVisible();
+
+  // Pause, reload, state persists
+  await page.getByRole('button', { name: 'Пауза' }).click();
+  await expect(page.getByTestId('session-status')).toHaveText('Пауза');
+  await page.reload();
+  await expect(page.getByTestId('session-status')).toHaveText('Пауза');
+  await expect(page.getByTestId('player-position')).toContainText('6');
+  await expect(page.getByTestId('journal-row')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Продолжить' }).click();
+
+  // End early → explicitly incomplete
+  await page.getByRole('button', { name: 'Завершить сессию' }).click();
+  await expect(page.getByTestId('session-status')).toHaveText(/досрочно/);
+  await expect(page.getByText(/промежуточный результат/)).toBeVisible();
+});
+
+test('import rejects invalid file', async ({ page }) => {
+  await page.goto('/#/sessions');
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ format: 'leela-ai-export', formatVersion: 99 })),
+  });
+  await expect(page.getByRole('alert')).toContainText('Импорт отклонён');
+});
+
+test('@mobile catalog and session fit a phone screen', async ({ page }) => {
+  await page.goto('/#/cards');
+  await expect(page.getByText('Найдено: 72')).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  expect(overflow).toBe(false);
+  await createGroupSession(page);
+  await page.getByRole('button', { name: 'Начать сессию' }).click();
+  await roll(page, 6);
+  await expect(page.getByTestId('player-position')).toContainText('6');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)).toBe(false);
+});
+
+test('keyboard: dice buttons reachable and operable', async ({ page }) => {
+  await createGroupSession(page);
+  await page.getByRole('button', { name: 'Начать сессию' }).focus();
+  await page.keyboard.press('Enter');
+  const six = page.getByRole('group', { name: 'Значение кубика' }).getByRole('button', { name: '6', exact: true });
+  await six.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Подтвердить ход' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('player-position')).toContainText('6');
+});
