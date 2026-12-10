@@ -196,6 +196,14 @@ test('stage C: intent evolution, timeline, statistics, report versions, PDF offl
   await expect(page.getByTestId('report-view')).toContainText('Тестовый ответ Mock-провайдера');
   await expect(page.getByTestId('report-view')).toContainText('Гипотезы ИИ, а не факты');
 
+  // K9: an AI report needs facilitator review before it can be exported or finalized
+  await expect(page.getByTestId('ai-review-tag')).toContainText('Needs Facilitator Review');
+  await expect(page.getByRole('button', { name: 'Скачать PDF' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Утвердить (финальная)' })).toBeDisabled();
+  await page.getByTestId('ai-review-approve').click();
+  await expect(page.getByTestId('ai-review-tag')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Скачать PDF' })).toBeEnabled();
+
   // K10: preview of the context that would leave the device (pseudonymised; sending disabled)
   await page.getByTestId('external-preview').locator('summary').click();
   await expect(page.getByTestId('preview-json')).toContainText('"alias": "Участник"');

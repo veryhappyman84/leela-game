@@ -12,6 +12,7 @@ import type { LlmProvider } from './providers/types';
 import { ProviderError } from './providers/types';
 import type { QualityCheckOutput, TaskId } from './schemas/outputs';
 import { validateOutput, type OutputIssue } from './validateOutput';
+import { detectPromptInjection, NOT_CONFIGURED_SEMANTIC, type SemanticSafetyValidator, type SemanticVerdict } from './safety';
 
 /**
  * Stage D6: Journey Interpretation Orchestrator.
@@ -38,6 +39,8 @@ export interface InterpretRequest {
   signal?: AbortSignal;
   /** Facilitator's redactions of the copy that is sent (originals untouched). */
   redactions?: readonly RedactionDecision[];
+  /** Semantic Safety Validator / Secondary LLM Review (K9). Default: not configured → not verified. */
+  semantic?: SemanticSafetyValidator;
 }
 
 export interface InterpretMeta {
@@ -50,6 +53,10 @@ export interface InterpretMeta {
   contextHash: string;
   pseudonymized: boolean;
   kbIds: string[];
+  /** Person-written context fields that look like prompt injection (treated as data, flagged). */
+  injectionSuspected: string[];
+  /** False until a validated semantic checker has actually run (K9). */
+  semanticVerified: boolean;
 }
 
 export type InterpretResult =
@@ -60,6 +67,7 @@ export type InterpretResult =
       output: unknown;
       issues: OutputIssue[];
       review: QualityCheckOutput | null;
+      semantic: SemanticVerdict;
       meta: InterpretMeta;
       /** Exactly what the provider received (after pseudonymisation). */
       sentContext: AiContext;
@@ -100,6 +108,7 @@ export async function interpretJourney(req: InterpretRequest): Promise<Interpret
     provider: info.kind, model: info.model, synthetic: info.kind === 'mock', network: info.network,
     promptVersion: rendered.promptVersion, requestHash: rendered.requestHash, contextHash: aiContextHash(sent),
     pseudonymized: gate.external, kbIds: rendered.kbIds,
+    injectionSuspected: detectPromptInjection(sent).map((f) => f.path), semanticVerified: false,
   };
   const opts = { hiddenTexts: hidden, allowedKbIds: rendered.kbIds, sourceNames: kbSourceNames() };
 
@@ -123,8 +132,12 @@ export async function interpretJourney(req: InterpretRequest): Promise<Interpret
       if (!(e instanceof ProviderError)) throw e;
     }
   }
-  const ok = v.ok && (review === null || review.passed);
-  return { status: ok ? 'ok' : 'invalid', output, issues: v.issues, review, meta, sentContext: sent };
+  const semantic: SemanticVerdict = v.ok
+    ? await (req.semantic ?? NOT_CONFIGURED_SEMANTIC).check({ task: req.task, output, context: sent, signal: req.signal })
+    : { status: 'not_verified', verified: false, violations: [], checker: 'skipped-invalid' };
+  meta.semanticVerified = semantic.verified && semantic.status === 'passed';
+  const ok = v.ok && (review === null || review.passed) && semantic.status !== 'failed';
+  return { status: ok ? 'ok' : 'invalid', output, issues: v.issues, review, semantic, meta, sentContext: sent };
 }
 
 function safeJson(s: string): unknown {

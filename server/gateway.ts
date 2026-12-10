@@ -6,6 +6,7 @@ import { kbQuery } from '../src/ai/orchestrator';
 import { renderPrompt } from '../src/ai/prompts/render';
 import { ProviderError, type ProviderErrorCode } from '../src/ai/providers/types';
 import { TASK_IDS, type TaskId } from '../src/ai/schemas/outputs';
+import { detectPromptInjection } from '../src/ai/safety';
 import { validateOutput } from '../src/ai/validateOutput';
 import { kbSourceNames } from '../src/kb';
 import { retrieveKb } from '../src/kb/retrieve';
@@ -161,7 +162,8 @@ export function createGateway(cfg: ServerConfig, opts: GatewayOptions = {}) {
         text: out.text,
         issues: v.issues,
         usage: { inputTokens: out.usage.inputTokens, outputTokens: out.usage.outputTokens, estimatedCostUsd: cost },
-        meta: { provider: b.provider, model: out.model, synthetic: out.synthetic, promptVersion: rendered.promptVersion, requestHash: rendered.requestHash, kbIds: rendered.kbIds },
+        meta: { provider: b.provider, model: out.model, synthetic: out.synthetic, promptVersion: rendered.promptVersion, requestHash: rendered.requestHash, kbIds: rendered.kbIds,
+          injectionSuspected: detectPromptInjection(ctx).map((f) => f.path), semanticVerified: false },
       },
     };
   }

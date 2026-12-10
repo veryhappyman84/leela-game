@@ -5,6 +5,7 @@ import { loadSession, RepoError, type RepoContext, type SessionBundle } from '..
 import type { InterpretMeta } from '../ai/orchestrator';
 import type { AiReportOutput, QualityCheckOutput } from '../ai/schemas/outputs';
 import type { OutputIssue } from '../ai/validateOutput';
+import type { SemanticVerdict } from '../ai/safety';
 import { buildJourneyContext, GENERATOR_VERSION, type ContextDeps, type ContextSource, type JourneyContext } from './journeyContext';
 
 /**
@@ -34,6 +35,8 @@ export interface AiReportPart {
   /** Warnings that did not block the output (errors never get stored). */
   warnings: OutputIssue[];
   review: QualityCheckOutput | null;
+  /** Semantic safety verdict (K9); "not_verified" until a real semantic checker is validated. */
+  semantic?: SemanticVerdict;
   meta: InterpretMeta;
 }
 
@@ -88,6 +91,7 @@ export interface StoreFields {
   model: string;
   promptVersion: string;
   structuredOutput: ReportStoredOutput;
+  aiReview?: Report['aiReview'];
 }
 
 /** Writes a new immutable report version for (participant, audience). */
@@ -158,12 +162,49 @@ export async function addFacilitatorEdit(ctx: RepoContext, reportId: string, fie
   });
 }
 
+export type AiReviewStatus = NonNullable<Report['aiReview']>['status'];
+
+/** Review status of a report: null for local deterministic reports; legacy AI versions need review. */
+export function aiReviewStatus(r: Report): AiReviewStatus | null {
+  if (r.generator !== 'llm') return null;
+  return r.aiReview?.status ?? 'needs_facilitator_review';
+}
+
+/** Why a report may not leave the facilitator (finalize / export / hand to the participant), or null. */
+export function deliveryBlockReason(r: Report): string | null {
+  const s = aiReviewStatus(r);
+  if (s === 'needs_facilitator_review') return 'AI-отчёт ожидает проверки проводником (Needs Facilitator Review)';
+  if (s === 'rejected') return 'AI-отчёт отклонён проводником';
+  return null;
+}
+
+async function decideAiReview(ctx: RepoContext, reportId: string, status: 'approved' | 'rejected', note: string | null): Promise<Report> {
+  const { db } = ctx;
+  return db.transaction('rw', db.reports, async () => {
+    const r = await db.reports.get(reportId);
+    if (!r) throw new RepoError('Отчёт не найден');
+    if (r.generator !== 'llm') throw new RepoError('Проверка нужна только AI-отчётам');
+    if (r.status === 'final') throw new RepoError('Финальная версия не меняется');
+    if (aiReviewStatus(r) !== 'needs_facilitator_review') throw new RepoError('Решение по этому AI-отчёту уже принято — создайте новую версию');
+    const next = Report.parse({ ...r, aiReview: { status, decidedAt: nowIso(ctx), note: note?.trim() || null } });
+    await db.reports.put(next);
+    return next;
+  });
+}
+
+/** Facilitator confirms the AI report may be given to the participant. */
+export const approveAiReport = (ctx: RepoContext, reportId: string, note: string | null = null) => decideAiReview(ctx, reportId, 'approved', note);
+/** Facilitator rejects the AI report; the version stays in history but cannot be delivered. */
+export const rejectAiReport = (ctx: RepoContext, reportId: string, note: string | null = null) => decideAiReview(ctx, reportId, 'rejected', note);
+
 export async function finalizeReport(ctx: RepoContext, reportId: string): Promise<Report> {
   const { db } = ctx;
   return db.transaction('rw', db.reports, async () => {
     const r = await db.reports.get(reportId);
     if (!r) throw new RepoError('Отчёт не найден');
     if (r.status === 'final') throw new RepoError('Отчёт уже финальный');
+    const blocked = deliveryBlockReason(r);
+    if (blocked) throw new RepoError(`${blocked}: утверждение невозможно`);
     const next = Report.parse({ ...r, status: 'final', finalizedAt: nowIso(ctx) });
     await db.reports.put(next);
     return next;

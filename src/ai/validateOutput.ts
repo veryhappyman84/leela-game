@@ -1,6 +1,7 @@
 import { aiContextHash, type AiContext } from './contextBuilder';
 import { OUTPUT_SCHEMAS, type TaskId } from './schemas/outputs';
 import type { EvidenceRef } from './schemas/intentEvolution';
+import { buildCorpus, checkText, type SafetyIssueCode } from './safety';
 
 /**
  * Evidence Reference Validator and safety checks (Stage D3). Pure and offline.
@@ -15,14 +16,16 @@ import type { EvidenceRef } from './schemas/intentEvolution';
  *  - no hidden information (texts excluded for this audience) appears in the output;
  *  - knowledge-base citations [KB:id] refer to entries retrieved for this request,
  *    and source titles are not cited without such a marker;
- *  - heuristic flags for clinical advice, predictions and mechanics-based causation.
+ *  - heuristic flags for clinical advice, predictions and mechanics-based causation;
+ *  - Stage D10.4 K9 checks (see ./safety): quotes, unsupported claims, superiority,
+ *    fate, diagnoses, invented sources, privacy patterns, injection echo.
  */
 
 export type IssueCode =
   | 'json' | 'schema' | 'context_mismatch' | 'audience_mismatch' | 'unknown_reference'
   | 'mechanics_only_evidence' | 'insufficient_without_note' | 'claimed_change_not_recorded' | 'missing_change_flag'
   | 'information_leak' | 'unknown_citation' | 'uncited_source' | 'clinical_language' | 'prediction_language'
-  | 'mechanics_causation_language';
+  | 'mechanics_causation_language' | SafetyIssueCode;
 
 export interface OutputIssue {
   path: string;
@@ -119,7 +122,10 @@ export function validateOutput<T = unknown>(task: TaskId, raw: string | unknown,
   const hidden = (opts.hiddenTexts ?? []).map((s) => s.trim()).filter((s) => s.length >= 8);
   const allowedKb = new Set(opts.allowedKbIds ?? []);
   const sources = (opts.sourceNames ?? []).filter(Boolean);
+  const corpus = buildCorpus(ctx);
   walk(out, '', (p, s) => {
+    if (p === 'contextHash' || p === 'audience') return;
+    for (const f of checkText(p, s, corpus)) err(f.path, f.code, f.message);
     const low = s.toLowerCase();
     for (const h of hidden) {
       const probe = h.slice(0, 40).toLowerCase();

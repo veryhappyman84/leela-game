@@ -6,7 +6,8 @@ import { finalIntentValidity, journeyCompletion } from '../domain/journeyStatus'
 import type { Report, ReportAudience } from '../domain/model';
 import { buildJourneyContext } from '../reports/journeyContext';
 import {
-  addFacilitatorEdit, finalizeReport, generateReport, isStale, latestEdits, listReports,
+  addFacilitatorEdit, aiReviewStatus, approveAiReport, deliveryBlockReason, finalizeReport, generateReport, isStale, latestEdits, listReports,
+  rejectAiReport,
 } from '../reports/store';
 import { buildReportDocument, type ReportFormat } from '../reports/document';
 import { buildAiContext, serializeAiContext } from '../ai/contextBuilder';
@@ -242,6 +243,8 @@ function Reports({ bundle, participantId, onChange }: { bundle: SessionBundle; p
   const report = reports.find((r) => r.id === selected) ?? null;
   const stale = report ? isStale(report, bundle, deps) : false;
   const blocks = report ? buildReportDocument(report, { format, target: 'screen', stale }) : [];
+  const deliveryBlocked = report ? deliveryBlockReason(report) : null;
+  const review = report ? aiReviewStatus(report) : null;
 
   async function act(fn: () => Promise<unknown>) {
     setError(null); setBusy(true);
@@ -287,6 +290,7 @@ function Reports({ bundle, participantId, onChange }: { bundle: SessionBundle; p
                   {t('report.version', { n: r.versionNumber })} · {t(`report.status.${r.status}`)} · {fmtTime(r.createdAt)} · журнал ред. {r.sessionRevision}
                   <span className="tag">{t(`report.tag.${r.completeness}`)}</span>
                   {r.generator === 'llm' && <span className="tag" data-testid="ai-report-tag">{r.model.startsWith('mock:') ? 'AI-разделы: Mock, не ИИ' : 'AI-интерпретация'}</span>}
+                  {aiReviewStatus(r) && aiReviewStatus(r) !== 'approved' && <span className="tag warn-tag" data-testid="ai-review-tag">{t(`report.ai.review.${aiReviewStatus(r)}` as MessageKey)}</span>}
                   {isStale(r, bundle, deps) && <span className="tag warn-tag">устарел</span>}
                 </label>
               </li>
@@ -302,13 +306,20 @@ function Reports({ bundle, participantId, onChange }: { bundle: SessionBundle; p
               <button aria-pressed={format === 'full'} onClick={() => setFormat('full')}>{t('report.format.full')}</button>
             </div>
             <label className="check"><input type="checkbox" checked={anonymize} onChange={(e) => setAnonymize(e.target.checked)} /> Анонимизировать имя в PDF</label>
-            <button disabled={!participant.allowReportExport || busy} onClick={() => act(async () => {
+            <button disabled={!participant.allowReportExport || busy || !!deliveryBlocked} onClick={() => act(async () => {
               const { downloadReportPdf } = await import('../pdf/exportPdf');
               await downloadReportPdf(report, { format, anonymize, stale });
             })}>Скачать PDF</button>
-            <button disabled={!participant.allowReportExport} onClick={() => downloadJson(`leela-report-${report.audience}-v${report.versionNumber}.json`, report)}>JSON отчёта</button>
-            {report.status === 'draft' && <button onClick={() => act(() => finalizeReport(repoCtx, report.id))}>Утвердить (финальная)</button>}
+            <button disabled={!participant.allowReportExport || !!deliveryBlocked} onClick={() => downloadJson(`leela-report-${report.audience}-v${report.versionNumber}.json`, report)}>JSON отчёта</button>
+            {review === 'needs_facilitator_review' && report.status === 'draft' && (
+              <>
+                <button data-testid="ai-review-approve" onClick={() => act(() => approveAiReport(repoCtx, report.id))}>Проверено проводником: можно передать участнику</button>
+                <button data-testid="ai-review-reject" onClick={() => act(() => rejectAiReport(repoCtx, report.id))}>Отклонить AI-отчёт</button>
+              </>
+            )}
+            {report.status === 'draft' && <button disabled={!!deliveryBlocked} onClick={() => act(() => finalizeReport(repoCtx, report.id))}>Утвердить (финальная)</button>}
           </div>
+          {deliveryBlocked && <p className="warn small" data-testid="ai-review-blocked">{deliveryBlocked}. Перед передачей участнику прочитайте отчёт целиком и подтвердите его; экспорт и утверждение до этого недоступны.</p>}
           {!participant.allowReportExport && <p className="warn small">Экспорт отключён: участник не дал разрешения на экспорт отчётов (раздел «Финальный запрос и итоги» → «Согласия»).</p>}
           {report.status === 'draft' && <EditsForm report={report} onSave={(field, text) => act(() => addFacilitatorEdit(repoCtx, report.id, field, text))} />}
           <ReportView blocks={blocks} />

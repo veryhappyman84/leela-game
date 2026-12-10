@@ -1,6 +1,6 @@
 import { formatDateTime, formatDurationMs, t, type MessageKey } from '../i18n';
 import type { Report } from '../domain/model';
-import { aiPart, latestEdits, type AiReportPart, type ReportStoredOutput } from './store';
+import { aiPart, aiReviewStatus, latestEdits, type AiReportPart, type ReportStoredOutput } from './store';
 import type { EvidenceRef } from '../ai/schemas/intentEvolution';
 import type { ContextIntent, ContextNote, JourneyContext, VisitedCard } from './journeyContext';
 import { normalizeContext } from './normalize';
@@ -58,6 +58,8 @@ export function buildReportDocument(report: Report, opts: DocumentOptions): Bloc
   b.push({ t: 'subtitle', text: `${participantLabel(ctx, opts.anonymize)} · ${t(full ? 'report.format.full' : 'report.format.short')} · ${t('report.version', { n: report.versionNumber })} (${t(`report.status.${report.status}`)})` });
   b.push({ t: 'p', text: t(ai ? 'report.kindAi' : 'report.kind'), tone: 'muted' });
   if (ai?.meta.synthetic) b.push({ t: 'p', text: t('report.ai.synthetic'), tone: 'warn' });
+  const review = aiReviewStatus(report);
+  if (review && review !== 'approved') b.push({ t: 'p', text: t(`report.ai.review.${review}` as MessageKey), tone: 'warn' });
   b.push({ t: 'p', text: t(`report.kindTitle.${ctx.completeness}`), tone: ctx.completeness === 'completed' ? undefined : 'warn' });
   if (opts.stale) b.push({ t: 'p', text: t('report.stale'), tone: 'warn' });
 
@@ -76,7 +78,7 @@ export function buildReportDocument(report: Report, opts: DocumentOptions): Bloc
 
   // Intent Evolution (A: recorded facts; B/C: AI parts, not generated locally)
   b.push(...intentEvolutionBlocks(ctx, full, name, ai));
-  if (ai) b.push(...aiReportBlocks(ctx, ai, full, report.audience === 'facilitator'));
+  if (ai) b.push(...aiReportBlocks(ctx, ai, full, report.audience === 'facilitator', aiReviewStatus(report)));
 
   // Entry
   const entry = ctx.steps.find((x) => x.transitionType === 'entry');
@@ -369,7 +371,7 @@ function refLabel(ctx: JourneyContext, name: (id: number | null) => string) {
   };
 }
 
-function aiReportBlocks(ctx: JourneyContext, ai: AiReportPart, full: boolean, facilitator: boolean): Block[] {
+function aiReportBlocks(ctx: JourneyContext, ai: AiReportPart, full: boolean, facilitator: boolean, review: string | null): Block[] {
   const b: Block[] = [];
   const o = ai.output;
   const ref = refLabel(ctx, (id) => (id === null ? '—' : String(id)));
@@ -396,6 +398,8 @@ function aiReportBlocks(ctx: JourneyContext, ai: AiReportPart, full: boolean, fa
       [t('report.ai.provider'), `${m.provider} · ${m.model}${m.synthetic ? ' (Mock, не ИИ)' : ''}`],
       [t('report.ai.promptVersion'), m.promptVersion],
       [t('report.ai.review'), ai.review ? t('report.ai.reviewPassed') : t('report.ai.reviewSkipped')],
+      [t('report.ai.semantic'), ai.semantic?.verified && ai.semantic.status === 'passed' ? t('report.ai.semanticPassed') : t('report.ai.semanticNotVerified')],
+      [t('report.ai.reviewStatus'), t(`report.ai.review.${review ?? 'needs_facilitator_review'}` as MessageKey)],
       [t('report.ai.pseudonymized'), m.pseudonymized ? 'да' : 'нет (данные не покидали устройство)'],
       [t('report.ai.kb'), m.kbIds.join(', ') || '—'],
     ] });
