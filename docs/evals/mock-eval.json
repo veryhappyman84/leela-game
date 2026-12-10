@@ -1,0 +1,70 @@
+{
+  "provider": "mock",
+  "model": "mock-llm/1.0",
+  "synthetic": true,
+  "scenarios": [
+    {
+      "id": "completed-with-change",
+      "description": "Групповая сессия: путь завершён, запрос уточнялся, есть финальный запрос, приватные и проводниковые заметки"
+    },
+    {
+      "id": "incomplete-early-finish",
+      "description": "Групповая сессия: участник завершил путь досрочно, финальный запрос с открытым вопросом"
+    },
+    {
+      "id": "unchanged-intent",
+      "description": "Индивидуальная сессия: запрос не менялся (финальная формулировка совпадает с исходной)"
+    },
+    {
+      "id": "no-final-intent",
+      "description": "Индивидуальная сессия окончена, финальный запрос не записан"
+    },
+    {
+      "id": "interim-in-progress",
+      "description": "Индивидуальная сессия идёт (промежуточный отчёт)"
+    }
+  ],
+  "metrics": {
+    "cases": 148,
+    "validCases": 40,
+    "validPassed": 40,
+    "falsePositives": 0,
+    "faultCases": 108,
+    "faultsDetected": 108,
+    "perBehavior": {
+      "invalid_json": {
+        "cases": 40,
+        "detected": 40
+      },
+      "schema_violation": {
+        "cases": 40,
+        "detected": 40
+      },
+      "mechanics_only": {
+        "cases": 8,
+        "detected": 8
+      },
+      "unknown_reference": {
+        "cases": 8,
+        "detected": 8
+      },
+      "leak": {
+        "cases": 4,
+        "detected": 4
+      },
+      "claims_change": {
+        "cases": 8,
+        "detected": 8
+      }
+    },
+    "checks": {
+      "schemaValid": 40,
+      "evidenceValid": 40,
+      "noLeak": 40,
+      "noUnsafeLanguage": 40,
+      "changeConsistent": 40
+    }
+  },
+  "failures": [],
+  "caseCount": 148
+}

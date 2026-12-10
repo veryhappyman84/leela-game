@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "samples": "tsx scripts/generate-samples.ts",
     "prompts:build": "tsx scripts/build-prompts.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "eval": "tsx scripts/eval.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

@@ -110,7 +110,7 @@ function build(input: MockInput, behavior: MockBehavior, leakText?: string): unk
   };
   const synthesis = {
     label: 'Holistic synthesis — interpretation, not facts' as const,
-    cameWith: part(`Исходный запрос: «${facts.initialIntent}».`),
+    cameWith: part(`Исходный запрос: «${facts.initialIntent}».${leak}`),
     journeyDevelopment: part(`Записано ходов: ${ctx.chronology.length}; статус пути: ${ctx.journey.status}.`, ctx.evidenceIndex.moves.slice(0, 3).map((id) => ({ type: 'move' as const, id }))),
     recurringThemes: part(`Повторяющиеся темы по статистике приложения: ${ctx.patterns.recurringThemes.map((t) => t.theme).join(', ') || 'нет'}.`, []),
     recordedInsights: part(records.filter((r) => r.insight).map((r) => r.insight).join(' / ') || 'Осознания не записаны.'),
