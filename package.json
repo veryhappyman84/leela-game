@@ -19,7 +19,8 @@
     "eval": "tsx scripts/eval.ts",
     "server": "tsx server/main.ts",
     "eval:compare": "tsx scripts/eval-compare.ts",
-    "eval:semantic": "tsx scripts/eval-semantic.ts"
+    "eval:semantic": "tsx scripts/eval-semantic.ts",
+    "ollama:check": "tsx scripts/ollama-check.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.20.0",

@@ -8,6 +8,8 @@ import { ProviderError, type ProviderErrorCode } from '../src/ai/providers/types
 import { TASK_IDS, type TaskId } from '../src/ai/schemas/outputs';
 import { detectPromptInjection } from '../src/ai/safety';
 import { validateOutput } from '../src/ai/validateOutput';
+import { CompositeSemanticValidator, ConceptSemanticValidator, LlmSemanticReviewer } from '../src/ai/semantic';
+import type { SemanticSafetyValidator, SemanticVerdict } from '../src/ai/safety';
 import { kbSourceNames } from '../src/kb';
 import { retrieveKb } from '../src/kb/retrieve';
 import { PROVIDER_MODES, type ProviderMode, type ServerConfig } from './config';
@@ -73,6 +75,13 @@ export interface GatewayOptions extends RegistryDeps {
 export function createGateway(cfg: ServerConfig, opts: GatewayOptions = {}) {
   const registry = new ProviderRegistry(cfg, opts);
   const consents = opts.consents ?? new MemoryConsentStore({ ttlHours: cfg.consents.ttlHours });
+  const concept = new ConceptSemanticValidator();
+  /** Concept heuristic always; plus the configured free second-model reviewer when it is usable. */
+  const semanticValidator = (kbIds: string[]): SemanticSafetyValidator => {
+    const r = cfg.semanticReviewer;
+    if (r.provider === 'none' || registry.blockReason(r.provider)) return concept;
+    return new CompositeSemanticValidator([concept, new LlmSemanticReviewer(registry.get(r.provider), { validated: r.validated, kbIds })]);
+  };
   const usage = new UsageTracker();
   const limiter = new RateLimiter(cfg.rateLimit.capacity, cfg.rateLimit.refillPerMinute, opts.now);
   const log = opts.log ?? safeLogger();
@@ -168,15 +177,22 @@ export function createGateway(cfg: ServerConfig, opts: GatewayOptions = {}) {
     log({ event: 'generate', provider: b.provider, task: b.task, ms: Date.now() - started, inputTokens: out.usage.inputTokens, outputTokens: out.usage.outputTokens });
 
     const v = validateOutput(b.task, out.text, ctx, { allowedKbIds: rendered.kbIds, sourceNames: kbSourceNames() });
+    let semantic: SemanticVerdict = { status: 'not_verified', verified: false, violations: [], checker: 'skipped-invalid' };
+    if (v.ok && b.task !== 'quality-safety-validation') {
+      semantic = await semanticValidator(rendered.kbIds).check({ task: b.task, output: v.value, context: ctx, signal });
+      log({ event: 'semantic', provider: b.provider, task: b.task, code: semantic.status });
+    }
+    const ok = v.ok && semantic.status !== 'failed';
     return {
       status: 200,
       body: {
-        status: v.ok ? 'ok' : 'invalid',
+        status: ok ? 'ok' : 'invalid',
+        semantic,
         text: out.text,
         issues: v.issues,
         usage: { inputTokens: out.usage.inputTokens, outputTokens: out.usage.outputTokens, estimatedCostUsd: cost },
         meta: { provider: b.provider, model: out.model, synthetic: out.synthetic, promptVersion: rendered.promptVersion, requestHash: rendered.requestHash, kbIds: rendered.kbIds,
-          injectionSuspected: detectPromptInjection(ctx).map((f) => f.path), semanticVerified: false },
+          injectionSuspected: detectPromptInjection(ctx).map((f) => f.path), semanticVerified: semantic.verified && semantic.status === 'passed' },
       },
     };
   }

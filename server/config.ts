@@ -42,6 +42,12 @@ export interface ServerConfig {
   /** Owner switches (mirror AiPolicy): external providers and paid APIs. */
   externalProvidersEnabled: boolean;
   paidApiApproved: boolean;
+  /**
+   * D11.4: second-model semantic review of every answer. Only free providers
+   * (local Ollama, or Mock for tests) — never a paid API. `validated` is the
+   * owner's decision after the benchmark; until then results are "not verified".
+   */
+  semanticReviewer: { provider: 'none' | 'mock' | 'ollama'; validated: boolean };
 }
 
 type Env = Record<string, string | undefined>;
@@ -84,6 +90,10 @@ export function loadServerConfig(env: Env = process.env): ServerConfig {
     rateLimit: { capacity: int(env.LEELA_RATE_LIMIT_BURST, 10), refillPerMinute: int(env.LEELA_RATE_LIMIT_PER_MINUTE, 10) },
     externalProvidersEnabled: bool(env.LEELA_EXTERNAL_PROVIDERS_ENABLED),
     paidApiApproved: bool(env.LEELA_PAID_API_APPROVED),
+    semanticReviewer: {
+      provider: (['mock', 'ollama'] as const).find((k) => k === env.LEELA_SEMANTIC_REVIEWER?.trim()) ?? 'none',
+      validated: bool(env.LEELA_SEMANTIC_REVIEWER_VALIDATED),
+    },
     providers: {
       mock: {
         kind: 'mock', enabled: !bool(env.LEELA_MOCK_DISABLED), model: 'mock-llm/1.0', timeoutMs: 5_000,
