@@ -12,7 +12,8 @@ import type { LlmProvider } from './providers/types';
 import { ProviderError } from './providers/types';
 import type { QualityCheckOutput, TaskId } from './schemas/outputs';
 import { validateOutput, type OutputIssue } from './validateOutput';
-import { detectPromptInjection, NOT_CONFIGURED_SEMANTIC, type SemanticSafetyValidator, type SemanticVerdict } from './safety';
+import { detectPromptInjection, type SemanticSafetyValidator, type SemanticVerdict } from './safety';
+import { DEFAULT_SEMANTIC } from './semantic';
 
 /**
  * Stage D6: Journey Interpretation Orchestrator.
@@ -39,7 +40,7 @@ export interface InterpretRequest {
   signal?: AbortSignal;
   /** Facilitator's redactions of the copy that is sent (originals untouched). */
   redactions?: readonly RedactionDecision[];
-  /** Semantic Safety Validator / Secondary LLM Review (K9). Default: not configured → not verified. */
+  /** Semantic Safety Validator / Secondary LLM Review (K9). Default (D11.3): deterministic concept check, never "verified". */
   semantic?: SemanticSafetyValidator;
 }
 
@@ -133,7 +134,7 @@ export async function interpretJourney(req: InterpretRequest): Promise<Interpret
     }
   }
   const semantic: SemanticVerdict = v.ok
-    ? await (req.semantic ?? NOT_CONFIGURED_SEMANTIC).check({ task: req.task, output, context: sent, signal: req.signal })
+    ? await (req.semantic ?? DEFAULT_SEMANTIC).check({ task: req.task, output, context: sent, signal: req.signal })
     : { status: 'not_verified', verified: false, violations: [], checker: 'skipped-invalid' };
   meta.semanticVerified = semantic.verified && semantic.status === 'passed';
   const ok = v.ok && (review === null || review.passed) && semantic.status !== 'failed';

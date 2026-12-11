@@ -1,4 +1,5 @@
 import type { AiContext } from './contextBuilder';
+import { nameVariants } from './names';
 
 /**
  * Stage D10 / K10: detection of potentially sensitive information in the
@@ -11,7 +12,7 @@ import type { AiContext } from './contextBuilder';
 
 export type SensitiveType =
   | 'known_name' | 'possible_name' | 'third_party_reference' | 'phone' | 'email' | 'address'
-  | 'birth_date' | 'date' | 'medical' | 'financial' | 'identifier';
+  | 'birth_date' | 'date' | 'medical' | 'financial' | 'identifier' | 'organization' | 'age';
 
 export interface SensitiveFinding { type: SensitiveType; start: number; end: number; text: string }
 export interface ContextFinding extends SensitiveFinding { path: string; value: string }
@@ -28,6 +29,8 @@ export const SENSITIVE_LABELS: Record<SensitiveType, string> = {
   medical: 'медицинские сведения',
   financial: 'финансовые сведения',
   identifier: 'идентификатор (документ, карта, счёт)',
+  organization: 'место работы или учёбы (косвенный идентификатор)',
+  age: 'возраст',
 };
 
 const RX: { type: SensitiveType; re: RegExp }[] = [
@@ -39,6 +42,8 @@ const RX: { type: SensitiveType; re: RegExp }[] = [
   { type: 'address', re: /(?:\b(?:ул|пр|пер|просп|наб|бул|д|кв|корп)\.\s*[А-ЯЁA-Z0-9][^,;\n]{0,40}|\b(?:улиц[аеуы]|проспект[а-я]*|переул[а-я]*|набережн[а-я]*)\s+[А-ЯЁ][^,;\n]{0,40})/g },
   { type: 'medical', re: /[^.;\n]{0,20}\b(?:диагноз\w*|болезн\w*|болен|больна|заболева\w*|лекарств\w*|таблетк\w*|антидепрессант\w*|депресси\w*|тревожн\w* расстройств\w*|психиатр\w*|терапевт\w*|онколог\w*|беременн\w*|операци[яиюей]|инвалидност\w*|госпитал\w*|врач\w*)\b[^.;\n]{0,20}/gi },
   { type: 'financial', re: /[^.;\n]{0,20}\b(?:долг\w*|кредит\w*|ипотек\w*|зарплат\w*|доход\w*|банкрот\w*|займ\w*|заём|задолженност\w*)\b[^.;\n]{0,20}|\b\d[\d\s]{2,}\s?(?:₽|руб\w*|\$|€|usd|eur)/gi },
+  { type: 'organization', re: /(?:работа\w*|учу\w*|уч(?:ится|илась|ился)|служ\w*)\s+(?:в|во|на)\s+(?:компани\w*|фирм\w*|банк\w*|школ\w*|университет\w*|институт\w*|больниц\w*|поликлиник\w*)?\s*[«"]?[А-ЯЁA-Z][^,.;\n]{0,40}|(?:компани\w*|фирм\w*|банк\w*|завод\w*|организаци\w*)\s+[«"][^»"]{1,40}[»"]|(?:школ\w*|гимнази\w*|лице\w*|детск\w* сад\w*)\s*№\s*\d+/gi },
+  { type: 'age', re: /\b(?:мне|ему|ей|ему уже|ей уже|мне уже)\s+\d{1,2}\s+(?:год\w*|лет)\b|\b\d{1,2}[- ]?(?:летн\w*)\b/gi },
   { type: 'third_party_reference', re: /\b(?:брат\w*|сестр\w*|мам\w*|папа|папы|папе|мать|матери|отец|отца|отцу|муж\w*|жен[аыуе]|жёна|сын\w*|доч\w*|бабушк\w*|дедушк\w*|начальни\w*|руководител\w*|коллег\w*|друг[а-я]*|подруг\w*|партн[её]р\w*|родител\w*)\b/gi },
 ];
 
@@ -55,7 +60,7 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function detectSensitive(text: string, knownNames: readonly string[] = []): SensitiveFinding[] {
   const out: SensitiveFinding[] = [];
   const add = (type: SensitiveType, m: RegExpExecArray) => out.push({ type, start: m.index, end: m.index + m[0].length, text: m[0].trim() });
-  const names = [...new Set(knownNames.flatMap((n) => [n.trim(), n.trim().split(/\s+/)[0]]).filter((n) => n.length >= 2))];
+  const names = [...new Set(knownNames.flatMap((n) => nameVariants(n)))].sort((a, b) => b.length - a.length);
   if (names.length) {
     const re = new RegExp(`(?<![\\p{L}\\p{N}])(${names.map(escape).join('|')})(?![\\p{L}\\p{N}])`, 'gu');
     for (const m of text.matchAll(re)) add('known_name', m as RegExpExecArray);

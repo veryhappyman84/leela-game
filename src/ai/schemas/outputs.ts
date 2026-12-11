@@ -67,6 +67,8 @@ export const HolisticSynthesisOutput = z.strictObject({
 export const QualityRule = z.enum([
   'causation_from_mechanics', 'unlabelled_hypothesis', 'information_leak', 'clinical_or_professional_advice',
   'invented_citation', 'claimed_transformation', 'judgement_or_prediction', 'schema_or_status_mismatch',
+  // D11.3 (quality-safety-validation 1.1.0)
+  'fatalism', 'spiritual_superiority', 'invented_insight', 'unsupported_claim',
 ]);
 
 export const QualityCheckOutput = z.strictObject({

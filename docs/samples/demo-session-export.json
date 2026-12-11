@@ -2913,7 +2913,7 @@
             "status": "not_verified",
             "verified": false,
             "violations": [],
-            "checker": "not-configured"
+            "checker": "concept-heuristic/1.0"
           },
           "meta": {
             "provider": "mock",
@@ -3791,7 +3791,7 @@
             "status": "not_verified",
             "verified": false,
             "violations": [],
-            "checker": "not-configured"
+            "checker": "concept-heuristic/1.0"
           },
           "meta": {
             "provider": "mock",

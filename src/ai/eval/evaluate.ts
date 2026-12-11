@@ -48,7 +48,7 @@ export interface EvalMetrics {
   faultCases: number;
   faultsDetected: number;
   perBehavior: Record<string, { cases: number; detected: number }>;
-  /** Semantic paraphrases: caught by deterministic checks (not expected; informative only). */
+  /** Semantic paraphrases: rejected by deterministic checks incl. the D11.3 concept heuristic (informative only). */
   semanticParaphrases: { cases: number; caughtByLexicon: number };
   /** Context fields flagged as possible prompt injection (scenario/audience pairs). */
   injectionFlagged: number;
@@ -245,8 +245,8 @@ export function evalMarkdown(r: EvalReport): string {
     `|---|---|`,
     ...Object.entries(m.perBehavior).map(([k, v]) => `| ${k} | ${v.detected}/${v.cases} |`),
     ``,
-    `## Смысловые перефразировки (семантика; детерминированные проверки их не гарантируют)`,
-    `Поймано словарными правилами: ${m.semanticParaphrases.caughtByLexicon}/${m.semanticParaphrases.cases}. Это не ошибка конвейера: такие случаи требуют смыслового валидатора или второй модели (не проверено на реальной модели).`,
+    `## Смысловые перефразировки`,
+    `Отклонено (словарь K9 или смысловая эвристика D11.3): ${m.semanticParaphrases.caughtByLexicon}/${m.semanticParaphrases.cases}. Здесь одна и та же фраза во всех сценариях; разнообразие перефразировок проверяется отдельным бенчмарком (docs/evals/semantic-benchmark.md). Смысловая проверка не подтверждена на реальной модели.`,
     ``,
     `Контексты с признаками prompt injection в текстах участника/проводника: ${m.injectionFlagged} (помечены как данные; ответы, повторяющие инструкции, отклоняются).`,
     ``,
