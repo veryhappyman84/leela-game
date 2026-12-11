@@ -8,6 +8,7 @@ import { SessionsPage } from './pages/SessionsPage';
 import { NewSessionPage } from './pages/NewSessionPage';
 import { SessionPage } from './pages/SessionPage';
 import { JourneyPage } from './pages/JourneyPage';
+import { SettingsPage } from './pages/SettingsPage';
 
 function useOnline() {
   const [online, setOnline] = useState(navigator.onLine);
@@ -31,6 +32,7 @@ function Route({ path }: { path: string }) {
   if ((m = match('/sessions/:sid/p/:pid', path))) return <JourneyPage sessionId={m.sid} participantId={m.pid} />;
   if ((m = match('/sessions/:id', path))) return <SessionPage id={m.id} />;
   if (match('/sessions', path)) return <SessionsPage />;
+  if (match('/settings', path)) return <SettingsPage />;
   return <HomePage />;
 }
 
@@ -46,6 +48,7 @@ export function App() {
           <a href="#/" aria-current={section === '' ? 'page' : undefined}>История и правила</a>
           <a href="#/cards" aria-current={section === 'cards' ? 'page' : undefined}>Карточки</a>
           <a href="#/sessions" aria-current={section === 'sessions' ? 'page' : undefined}>Сессии</a>
+          <a href="#/settings" aria-current={section === 'settings' ? 'page' : undefined}>Настройки AI</a>
         </nav>
         <span className={online ? 'net net-on' : 'net net-off'} role="status">
           {online ? 'В сети' : 'Офлайн'}

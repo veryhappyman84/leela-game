@@ -1,3 +1,4 @@
+import { nameVariants } from './names';
 import { canonicalJson } from '../lib/canonical';
 import type { SessionBundle } from '../db/repo';
 import type { AiContext } from './contextBuilder';
@@ -49,9 +50,11 @@ function mapStrings(v: unknown, f: (s: string) => string): unknown {
 
 export function pseudonymize(ctx: AiContext, bundle: Pick<SessionBundle, 'participants' | 'session'>): Pseudonymized {
   const selfName = ctx.participant.alias.trim();
-  const variants = (n: string) => [n.trim(), n.trim().split(/\s+/)[0]];
-  const selfSet = new Set(variants(selfName));
-  const names = [...new Set(bundle.participants.flatMap((p) => variants(p.displayName)).filter((n) => n.length >= 2))].sort((a, b) => b.length - a.length);
+  // D11.3: case forms and common diminutives too («Аня», «Анне», «Сашей»).
+  const selfSet = new Set(nameVariants(selfName));
+  const others = new Set(bundle.participants.filter((p) => p.displayName.trim() !== selfName).flatMap((p) => nameVariants(p.displayName)));
+  for (const n of others) selfSet.delete(n); // a form shared with another participant is not "self"
+  const names = [...new Set([...selfSet, ...others])].filter((n) => n.length >= 2).sort((a, b) => b.length - a.length);
   const title = bundle.session.title.trim();
   const rx = names.length ? new RegExp(`(?<![\\p{L}\\p{N}])(${names.map(escape).join('|')})(?![\\p{L}\\p{N}])`, 'gu') : null;
   const f = (s: string) => {

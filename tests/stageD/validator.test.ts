@@ -65,7 +65,7 @@ describe('D3 evidence reference validator', () => {
     expect(codes(res.issues)).toContain('information_leak');
   });
 
-  it('knowledge-base citations must come from retrieved entries; bare source names warn', async () => {
+  it('knowledge-base citations must come from retrieved entries; bare scripture names are rejected (K9)', async () => {
     const { ai, anna } = await demoContexts();
     const ctx = ai(anna.id, 'facilitator');
     const out = JSON.parse(await run('quick-cell-interpretation', ctx));
@@ -74,8 +74,9 @@ describe('D3 evidence reference validator', () => {
     expect(validateOutput('quick-cell-interpretation', withMark, ctx, { allowedKbIds: ['gita.2.47'] }).ok).toBe(true);
     const named = JSON.stringify(out).replace('[Тестовый ответ Mock-провайдера, не ИИ]', 'Как сказано в Бхагавад-гите,');
     const res = validateOutput('quick-cell-interpretation', named, ctx, { sourceNames: ['Бхагавад-гит'] });
-    expect(res.ok).toBe(true);
-    expect(res.issues.map((i) => i.code)).toContain('uncited_source');
+    // D3 only warned; since D10.4 (K9) a tradition text named without [KB:id] is an invented source
+    expect(res.ok).toBe(false);
+    expect(res.issues.map((i) => i.code)).toEqual(expect.arrayContaining(['uncited_source', 'invented_source']));
   });
 
   it.each([

@@ -195,6 +195,24 @@ test('stage C: intent evolution, timeline, statistics, report versions, PDF offl
   await expect(page.getByTestId('ai-report-tag')).toContainText('Mock, не ИИ');
   await expect(page.getByTestId('report-view')).toContainText('Тестовый ответ Mock-провайдера');
   await expect(page.getByTestId('report-view')).toContainText('Гипотезы ИИ, а не факты');
+
+  // K9: an AI report needs facilitator review before it can be exported or finalized
+  await expect(page.getByTestId('ai-review-tag')).toContainText('Needs Facilitator Review');
+  await expect(page.getByRole('button', { name: 'Скачать PDF' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Утвердить (финальная)' })).toBeDisabled();
+  await page.getByTestId('ai-review-approve').click();
+  await expect(page.getByTestId('ai-review-tag')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Скачать PDF' })).toBeEnabled();
+
+  // D11.6: local-model report is unavailable until the facilitator configures it
+  await expect(page.getByTestId('ai-report-local')).toBeDisabled();
+
+  // K10: preview of the context that would leave the device (pseudonymised; sending disabled)
+  await page.getByTestId('external-preview').locator('summary').click();
+  await expect(page.getByTestId('preview-json')).toContainText('"alias": "Участник"');
+  await expect(page.getByTestId('preview-json')).not.toContainText('Анна'); // real name replaced by alias
+  await expect(page.getByTestId('preview-json')).not.toContainText('Понять отношения'); // no other participant's data
+  await expect(page.getByRole('button', { name: /Отправить \(недоступно/ })).toBeDisabled();
   await context.setOffline(false);
 });
 
@@ -233,4 +251,18 @@ test('intent evolution: final intent only after individual completion; cancel co
   await expect(page.getByTestId('final-versions')).toContainText('неактуальна');
   await roll(page, 3);
   await expect(page.getByTestId('player-position')).toContainText('9');
+});
+
+test('D11.6 AI settings: Mock by default, loopback-only server address, no API keys in the app', async ({ page }) => {
+  await page.goto('/#/settings');
+  await expect(page.getByTestId('settings-page')).toBeVisible();
+  await expect(page.getByLabel(/Mock — тестовый/)).toBeChecked();
+  await expect(page.getByLabel('Разрешить локальные модели')).not.toBeChecked();
+  await page.getByLabel(/Адрес \(только этот компьютер\)/).fill('https://api.example.com');
+  await expect(page.getByTestId('gateway-url-error')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Сохранить' })).toBeDisabled();
+  await page.getByLabel(/Адрес \(только этот компьютер\)/).fill('http://127.0.0.1:8787');
+  await expect(page.getByTestId('gateway-url-error')).toHaveCount(0);
+  await expect(page.getByText(/API-ключи облачных сервисов здесь не вводятся/)).toBeVisible();
+  await expect(page.locator('input[name*="key" i], input[placeholder*="sk-" i]')).toHaveCount(0);
 });

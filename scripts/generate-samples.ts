@@ -9,7 +9,7 @@ import { content, boardRules } from '../src/content';
 import { openDb } from '../src/db/db';
 import type { RepoContext } from '../src/db/repo';
 import { exportData, loadSession } from '../src/db/repo';
-import { generateReport, addFacilitatorEdit } from '../src/reports/store';
+import { generateReport, addFacilitatorEdit, approveAiReport } from '../src/reports/store';
 import { generateAiReport } from '../src/reports/aiReport';
 import { MockProvider } from '../src/ai/providers/mock';
 import { buildReportDocument, type Block } from '../src/reports/document';
@@ -71,6 +71,11 @@ async function main() {
   // Stage D8: AI report version produced by the Mock provider (not AI)
   const ar = await generateAiReport(ctx, deps, sessionId, anna.id, 'facilitator', new MockProvider());
   writeFileSync(`${OUT}/ai-report-mock-facilitator-full.md`, toMarkdown(buildReportDocument(ar, { format: 'full', target: 'screen', stale: false })));
+  // Stage D10.4: participant AI report — pending facilitator review, then approved
+  const apr = await generateAiReport(ctx, deps, sessionId, anna.id, 'participant', new MockProvider());
+  writeFileSync(`${OUT}/ai-report-mock-participant-needs-review.md`, toMarkdown(buildReportDocument(apr, { format: 'full', target: 'screen', stale: false })));
+  const approved = await approveAiReport(ctx, apr.id, 'Демо: отчёт прочитан проводником целиком.');
+  writeFileSync(`${OUT}/ai-report-mock-participant-approved.md`, toMarkdown(buildReportDocument(approved, { format: 'full', target: 'screen', stale: false })));
   writeFileSync(`${OUT}/demo-session-export.json`, JSON.stringify(await exportData(ctx), null, 2) + '\n');
   console.log('Samples written to', OUT);
 }

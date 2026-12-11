@@ -87,3 +87,4 @@ table.kv th, table.kv td, table.grid th, table.grid td { border: 1px solid #ddd;
 .perm-editor, .intent-form { border: 1px dashed #bbb; padding: .5rem; margin: .4rem 0; }
 blockquote { border-left: 3px solid #ddd; margin: .5rem 0; padding-left: .7rem; }
 .small { font-size: .85rem; }
+.json-preview { max-height: 20rem; overflow: auto; font-size: .75rem; background: #f6f6f4; padding: .5rem; white-space: pre-wrap; word-break: break-word; }

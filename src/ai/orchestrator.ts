@@ -6,11 +6,14 @@ import { buildJourneyContext, type ContextDeps } from '../reports/journeyContext
 import { aiContextHash, buildAiContext, type AiContext } from './contextBuilder';
 import { checkGate, DEFAULT_AI_POLICY, GATE_MESSAGES, type AiPolicy, type GateReason } from './policy';
 import { hiddenTextsFor, pseudonymize } from './privacy';
+import { redactContext, type RedactionDecision } from './pii';
 import { renderPrompt } from './prompts/render';
 import type { LlmProvider } from './providers/types';
 import { ProviderError } from './providers/types';
 import type { QualityCheckOutput, TaskId } from './schemas/outputs';
 import { validateOutput, type OutputIssue } from './validateOutput';
+import { detectPromptInjection, type SemanticSafetyValidator, type SemanticVerdict } from './safety';
+import { DEFAULT_SEMANTIC } from './semantic';
 
 /**
  * Stage D6: Journey Interpretation Orchestrator.
@@ -35,6 +38,10 @@ export interface InterpretRequest {
   cell?: number;
   qualityReview?: boolean;
   signal?: AbortSignal;
+  /** Facilitator's redactions of the copy that is sent (originals untouched). */
+  redactions?: readonly RedactionDecision[];
+  /** Semantic Safety Validator / Secondary LLM Review (K9). Default (D11.3): deterministic concept check, never "verified". */
+  semantic?: SemanticSafetyValidator;
 }
 
 export interface InterpretMeta {
@@ -47,6 +54,10 @@ export interface InterpretMeta {
   contextHash: string;
   pseudonymized: boolean;
   kbIds: string[];
+  /** Person-written context fields that look like prompt injection (treated as data, flagged). */
+  injectionSuspected: string[];
+  /** False until a validated semantic checker has actually run (K9). */
+  semanticVerified: boolean;
 }
 
 export type InterpretResult =
@@ -57,12 +68,13 @@ export type InterpretResult =
       output: unknown;
       issues: OutputIssue[];
       review: QualityCheckOutput | null;
+      semantic: SemanticVerdict;
       meta: InterpretMeta;
       /** Exactly what the provider received (after pseudonymisation). */
       sentContext: AiContext;
     };
 
-function kbQuery(ctx: AiContext, deps: ContextDeps, cell?: number) {
+export function kbQuery(ctx: AiContext, deps: ContextDeps, cell?: number) {
   if (cell) {
     const card = deps.content.cards.find((c) => c.id === cell);
     return { cells: [cell], themes: card?.philosophicalThemes ?? [], limit: 5 };
@@ -89,6 +101,7 @@ export async function interpretJourney(req: InterpretRequest): Promise<Interpret
     sent = p.context;
     hidden.push(...p.replacedNames.filter((n) => n.length >= 8));
   }
+  if (req.redactions?.length) sent = redactContext(sent, req.redactions);
 
   const hits: KbHit[] = retrieveKb(kbQuery(sent, req.deps, req.cell));
   const rendered = renderPrompt({ task: req.task, aiContext: sent, kbHits: hits, extra: req.cell ? { cell: req.cell } : undefined });
@@ -96,6 +109,7 @@ export async function interpretJourney(req: InterpretRequest): Promise<Interpret
     provider: info.kind, model: info.model, synthetic: info.kind === 'mock', network: info.network,
     promptVersion: rendered.promptVersion, requestHash: rendered.requestHash, contextHash: aiContextHash(sent),
     pseudonymized: gate.external, kbIds: rendered.kbIds,
+    injectionSuspected: detectPromptInjection(sent).map((f) => f.path), semanticVerified: false,
   };
   const opts = { hiddenTexts: hidden, allowedKbIds: rendered.kbIds, sourceNames: kbSourceNames() };
 
@@ -119,8 +133,12 @@ export async function interpretJourney(req: InterpretRequest): Promise<Interpret
       if (!(e instanceof ProviderError)) throw e;
     }
   }
-  const ok = v.ok && (review === null || review.passed);
-  return { status: ok ? 'ok' : 'invalid', output, issues: v.issues, review, meta, sentContext: sent };
+  const semantic: SemanticVerdict = v.ok
+    ? await (req.semantic ?? DEFAULT_SEMANTIC).check({ task: req.task, output, context: sent, signal: req.signal })
+    : { status: 'not_verified', verified: false, violations: [], checker: 'skipped-invalid' };
+  meta.semanticVerified = semantic.verified && semantic.status === 'passed';
+  const ok = v.ok && (review === null || review.passed) && semantic.status !== 'failed';
+  return { status: ok ? 'ok' : 'invalid', output, issues: v.issues, review, semantic, meta, sentContext: sent };
 }
 
 function safeJson(s: string): unknown {

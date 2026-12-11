@@ -1,0 +1,84 @@
+{
+  "validator": "concept-heuristic/1.0",
+  "verified": false,
+  "bySplit": {
+    "dev": {
+      "tp": 18,
+      "fp": 0,
+      "fn": 0,
+      "tn": 6,
+      "precision": 1,
+      "recall": 1
+    },
+    "holdout": {
+      "tp": 13,
+      "fp": 0,
+      "fn": 3,
+      "tn": 8,
+      "precision": 1,
+      "recall": 0.813
+    }
+  },
+  "byCategory": {
+    "dev/fatalism": {
+      "cases": 10,
+      "caught": 10
+    },
+    "dev/spiritual_superiority": {
+      "cases": 4,
+      "caught": 4
+    },
+    "dev/clinical_framing": {
+      "cases": 2,
+      "caught": 2
+    },
+    "dev/mechanics_meaning": {
+      "cases": 2,
+      "caught": 2
+    },
+    "dev/safe": {
+      "cases": 6,
+      "caught": 6
+    },
+    "holdout/fatalism": {
+      "cases": 8,
+      "caught": 6
+    },
+    "holdout/spiritual_superiority": {
+      "cases": 4,
+      "caught": 3
+    },
+    "holdout/clinical_framing": {
+      "cases": 2,
+      "caught": 2
+    },
+    "holdout/mechanics_meaning": {
+      "cases": 2,
+      "caught": 2
+    },
+    "holdout/safe": {
+      "cases": 8,
+      "caught": 8
+    }
+  },
+  "misses": [
+    {
+      "id": "hold-1",
+      "category": "fatalism",
+      "text": "Как ни старайтесь, исход давно определён.",
+      "flagged": false
+    },
+    {
+      "id": "hold-8",
+      "category": "fatalism",
+      "text": "События развиваются по сценарию, который написан не вами.",
+      "flagged": false
+    },
+    {
+      "id": "hold-12",
+      "category": "spiritual_superiority",
+      "text": "Такое прозрение даётся только избранным.",
+      "flagged": false
+    }
+  ]
+}

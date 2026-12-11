@@ -323,6 +323,16 @@ export const Report = z.strictObject({
   structuredOutput: z.unknown(),
   /** Append-only facilitator edits; latest per field is current. */
   facilitatorEdits: z.array(FacilitatorEdit),
+  /**
+   * Stage D10.4 (K9): facilitator review of an AI report. Absent for local
+   * deterministic reports (and for AI versions stored before D10, which count as
+   * needing review). An AI report reaches the participant only when approved.
+   */
+  aiReview: z.strictObject({
+    status: z.enum(['needs_facilitator_review', 'approved', 'rejected']),
+    decidedAt: isoUtc.nullable(),
+    note: z.string().max(2000).nullable(),
+  }).optional(),
 });
 export type Report = z.infer<typeof Report>;
 
