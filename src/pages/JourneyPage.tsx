@@ -11,6 +11,7 @@ import {
 } from '../reports/store';
 import { buildReportDocument, type ReportFormat } from '../reports/document';
 import { buildAiContext, serializeAiContext } from '../ai/contextBuilder';
+import { fetchGatewayStatus, loadAiSettings, localProvider, localReportBlock, policyFrom } from '../ai/settings';
 import { formatDurationMs, t, type MessageKey } from '../i18n';
 import { repoCtx } from '../ui/appContext';
 import { PermissionEditor } from '../ui/forms';
@@ -244,6 +245,8 @@ function Reports({ bundle, participantId, onChange }: { bundle: SessionBundle; p
   const stale = report ? isStale(report, bundle, deps) : false;
   const blocks = report ? buildReportDocument(report, { format, target: 'screen', stale }) : [];
   const deliveryBlocked = report ? deliveryBlockReason(report) : null;
+  const aiSettings = loadAiSettings();
+  const localBlock = localReportBlock(aiSettings);
   const review = report ? aiReviewStatus(report) : null;
 
   async function act(fn: () => Promise<unknown>) {
@@ -270,13 +273,22 @@ function Reports({ bundle, participantId, onChange }: { bundle: SessionBundle; p
           const r = await generateAiReport(repoCtx, deps, bundle.session.id, participantId, audience, new MockProvider());
           setSelected(r.id);
         })}>AI-отчёт: тестовый Mock (без ИИ)</button>
+        <button disabled={busy || localBlock !== null} data-testid="ai-report-local" title={localBlock ?? undefined} onClick={() => act(async () => {
+          const st = await fetchGatewayStatus(aiSettings);
+          const model = st.providers.find((p) => p.kind === 'ollama')?.model ?? 'не задана';
+          const { generateAiReport } = await import('../reports/aiReport');
+          const r = await generateAiReport(repoCtx, deps, bundle.session.id, participantId, audience,
+            localProvider(aiSettings, participantId, audience, model), { policy: policyFrom(aiSettings) });
+          setSelected(r.id);
+        })}>AI-отчёт: локальная модель (Ollama)</button>
         <button onClick={() => {
           const ai = buildAiContext(buildJourneyContext(bundle, participantId, audience, deps));
           downloadJson(`leela-ai-context-${audience}-rev${bundle.session.revision}.json`, JSON.parse(serializeAiContext(ai)));
         }}>AI-контекст (JSON)</button>
       </div>
       <p className="muted small">Локальные отчёты составляются приложением детерминированно, без LLM и без сети. Данные никуда не передаются.
-        Кнопка «AI-отчёт: тестовый Mock» проверяет конвейер AI-отчёта на тестовом провайдере: ответ формируется без ИИ и без сети, внешние провайдеры выключены.</p>
+        Кнопка «AI-отчёт: тестовый Mock» проверяет конвейер AI-отчёта на тестовом провайдере: ответ формируется без ИИ и без сети, внешние провайдеры выключены.
+        Локальная модель доступна после настройки на странице «Настройки AI»{localBlock ? ` (сейчас: ${localBlock.toLowerCase()})` : ''}; любой AI-отчёт передаётся участнику только после проверки проводником.</p>
       {error && <p role="alert" className="error">{error}</p>}
       <ExternalPreviewPanel bundle={bundle} participantId={participantId} audience={audience} deps={deps} />
       {reports.length === 0 ? <p className="muted">Версий отчёта пока нет.</p> : (

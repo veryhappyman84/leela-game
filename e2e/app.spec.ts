@@ -204,6 +204,9 @@ test('stage C: intent evolution, timeline, statistics, report versions, PDF offl
   await expect(page.getByTestId('ai-review-tag')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Скачать PDF' })).toBeEnabled();
 
+  // D11.6: local-model report is unavailable until the facilitator configures it
+  await expect(page.getByTestId('ai-report-local')).toBeDisabled();
+
   // K10: preview of the context that would leave the device (pseudonymised; sending disabled)
   await page.getByTestId('external-preview').locator('summary').click();
   await expect(page.getByTestId('preview-json')).toContainText('"alias": "Участник"');
@@ -248,4 +251,18 @@ test('intent evolution: final intent only after individual completion; cancel co
   await expect(page.getByTestId('final-versions')).toContainText('неактуальна');
   await roll(page, 3);
   await expect(page.getByTestId('player-position')).toContainText('9');
+});
+
+test('D11.6 AI settings: Mock by default, loopback-only server address, no API keys in the app', async ({ page }) => {
+  await page.goto('/#/settings');
+  await expect(page.getByTestId('settings-page')).toBeVisible();
+  await expect(page.getByLabel(/Mock — тестовый/)).toBeChecked();
+  await expect(page.getByLabel('Разрешить локальные модели')).not.toBeChecked();
+  await page.getByLabel(/Адрес \(только этот компьютер\)/).fill('https://api.example.com');
+  await expect(page.getByTestId('gateway-url-error')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Сохранить' })).toBeDisabled();
+  await page.getByLabel(/Адрес \(только этот компьютер\)/).fill('http://127.0.0.1:8787');
+  await expect(page.getByTestId('gateway-url-error')).toHaveCount(0);
+  await expect(page.getByText(/API-ключи облачных сервисов здесь не вводятся/)).toBeVisible();
+  await expect(page.locator('input[name*="key" i], input[placeholder*="sk-" i]')).toHaveCount(0);
 });
