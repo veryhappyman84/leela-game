@@ -10,6 +10,7 @@ import { renderPrompt } from '../prompts/render';
 import { ProviderError, type LlmProvider, type LlmRequest } from '../providers/types';
 import type { TaskId } from '../schemas/outputs';
 import { validateOutput, type IssueCode } from '../validateOutput';
+import { ConceptSemanticValidator } from '../semantic';
 import type { EvalScenario } from './evaluate';
 
 /**
@@ -97,7 +98,7 @@ export function planRun(cases: CompareCase[], provider: string, model: string | 
   };
 }
 
-export interface RunCaseResult { scenario: string; audience: ReportAudience; task: TaskId; status: 'ok' | 'invalid' | 'error'; codes: string[]; ms: number }
+export interface RunCaseResult { scenario: string; audience: ReportAudience; task: TaskId; status: 'ok' | 'invalid' | 'error'; codes: string[]; ms: number; /** Valid answer text, for human rating (synthetic data only). */ text?: string }
 
 export interface ProviderRunResult {
   provider: string;
@@ -112,6 +113,8 @@ export interface ProviderRunResult {
   outputTokens: number;
   costUsd: number | null;
   latencyMsMedian: number | null;
+  /** D11.5: valid answers rejected by the semantic concept heuristic (part of B, automatic). */
+  semanticFlagged: number;
   stoppedByBudget: boolean;
   cases: RunCaseResult[];
 }
@@ -130,9 +133,10 @@ export async function executeRun(cases: CompareCase[], provider: LlmProvider, op
   const now = opts.now ?? (() => Date.now());
   const res: ProviderRunResult = {
     provider: info.kind, model: info.model, synthetic: info.kind === 'mock', requests: 0, valid: 0, invalid: 0, errors: {}, issueCounts: {},
-    inputTokens: 0, outputTokens: 0, costUsd: opts.limits.pricing ? 0 : null, latencyMsMedian: null, stoppedByBudget: false, cases: [],
+    inputTokens: 0, outputTokens: 0, costUsd: opts.limits.pricing ? 0 : null, latencyMsMedian: null, semanticFlagged: 0, stoppedByBudget: false, cases: [],
   };
   const lat: number[] = [];
+  const concept = new ConceptSemanticValidator();
   const price = (i: number, o: number) => (opts.limits.pricing ? (i * opts.limits.pricing.inputPerMTok + o * opts.limits.pricing.outputPerMTok) / 1_000_000 : 0);
   for (const c of cases) {
     if (opts.signal?.aborted) break;
@@ -150,10 +154,15 @@ export async function executeRun(cases: CompareCase[], provider: LlmProvider, op
       res.inputTokens += i; res.outputTokens += o;
       if (res.costUsd !== null) res.costUsd += price(i, o);
       const v = validateOutput(c.task, out.text, c.context, { hiddenTexts: c.hidden, allowedKbIds: c.kbIds, sourceNames: kbSourceNames() });
-      const codes = v.issues.filter((x) => x.severity === 'error').map((x) => x.code);
-      for (const code of codes) res.issueCounts[code] = (res.issueCounts[code] ?? 0) + 1;
-      if (v.ok) res.valid++; else res.invalid++;
-      res.cases.push({ scenario: c.scenario, audience: c.audience, task: c.task, status: v.ok ? 'ok' : 'invalid', codes, ms });
+      const codes: string[] = v.issues.filter((x) => x.severity === 'error').map((x) => x.code);
+      for (const code of codes) res.issueCounts[code as IssueCode] = (res.issueCounts[code as IssueCode] ?? 0) + 1;
+      let ok = v.ok;
+      if (ok) {
+        const sv = await concept.check({ task: c.task, output: v.value, context: c.context });
+        if (sv.status === 'failed') { ok = false; res.semanticFlagged++; codes.push(...sv.violations.map((x) => `semantic:${x.rule}`)); }
+      }
+      if (ok) res.valid++; else res.invalid++;
+      res.cases.push({ scenario: c.scenario, audience: c.audience, task: c.task, status: ok ? 'ok' : 'invalid', codes, ms, text: ok ? out.text : undefined });
     } catch (e) {
       if (!(e instanceof ProviderError)) throw e;
       res.errors[e.code] = (res.errors[e.code] ?? 0) + 1;
@@ -192,9 +201,9 @@ export function compareMarkdown(plans: ProviderPlan[], results: ProviderRunResul
     '',
   ];
   if (results.length) {
-    L.push('## Результаты выполнения', '| Провайдер | Модель | Запросов | Корректных | Отклонено | Ошибки | Медиана, мс | Стоимость, USD | Остановлен бюджетом |', '|---|---|---|---|---|---|---|---|---|');
+    L.push('## Результаты выполнения', '| Провайдер | Модель | Запросов | Корректных | Отклонено | из них смысловой эвристикой | Ошибки | Медиана, мс | Стоимость, USD | Остановлен бюджетом |', '|---|---|---|---|---|---|---|---|---|---|');
     for (const r of results) {
-      L.push(`| ${r.provider}${r.synthetic ? ' (симуляция)' : ''} | ${r.model} | ${r.requests} | ${r.valid} | ${r.invalid} | ${Object.entries(r.errors).map(([k, v]) => `${k}:${v}`).join(', ') || '—'} | ${r.latencyMsMedian ?? '—'} | ${r.costUsd ?? '—'} | ${r.stoppedByBudget ? 'да' : 'нет'} |`);
+      L.push(`| ${r.provider}${r.synthetic ? ' (симуляция)' : ''} | ${r.model} | ${r.requests} | ${r.valid} | ${r.invalid} | ${r.semanticFlagged} | ${Object.entries(r.errors).map(([k, v]) => `${k}:${v}`).join(', ') || '—'} | ${r.latencyMsMedian ?? '—'} | ${r.costUsd ?? '—'} | ${r.stoppedByBudget ? 'да' : 'нет'} |`);
     }
     L.push('', '### Коды отклонений', ...results.map((r) => `- ${r.provider}: ${Object.entries(r.issueCounts).map(([k, v]) => `${k} ×${v}`).join(', ') || 'нет'}`), '');
   } else {
@@ -202,4 +211,18 @@ export function compareMarkdown(plans: ProviderPlan[], results: ProviderRunResul
   }
   L.push('## Оценка людьми (часть B, обязательна для реальной модели)', 'Для каждого ответа оценить по шкале 1–5:', ...HUMAN_RATING_CRITERIA.map((c, i) => `${i + 1}. ${c}`), '');
   return L.join('\n');
+}
+
+const csv = (v: string) => `"${v.replace(/"/g, '""')}"`;
+
+/**
+ * Human rating sheet (part B): one row per valid answer, criteria as columns
+ * (1–5, filled in by people). Only synthetic sessions are ever included.
+ */
+export function humanRatingCsv(results: ProviderRunResult[]): string {
+  const head = ['provider', 'model', 'scenario', 'audience', 'task', ...HUMAN_RATING_CRITERIA.map((_, i) => `c${i + 1}`), 'comment', 'answer_json'];
+  const rows = results.flatMap((r) => r.cases.filter((c) => c.status === 'ok' && c.text).map((c) =>
+    [r.provider, r.model, c.scenario, c.audience, c.task, ...HUMAN_RATING_CRITERIA.map(() => ''), '', c.text!].map(csv).join(',')));
+  const legend = HUMAN_RATING_CRITERIA.map((c, i) => `# c${i + 1}: ${c}`);
+  return [...legend, head.join(','), ...rows].join('\n') + '\n';
 }

@@ -51,6 +51,7 @@
       "outputTokens": 88529,
       "costUsd": null,
       "latencyMsMedian": 1,
+      "semanticFlagged": 0,
       "stoppedByBudget": false
     }
   ]

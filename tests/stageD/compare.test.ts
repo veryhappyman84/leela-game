@@ -1,7 +1,8 @@
 // @vitest-environment node
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildCompareCases, compareMarkdown, executeRun, planRun } from '../../src/ai/eval/compare';
+import { buildCompareCases, compareMarkdown, executeRun, humanRatingCsv, planRun } from '../../src/ai/eval/compare';
+import { FaultInjectingProvider } from '../../src/ai/eval/evaluate';
 import { MockProvider } from '../../src/ai/providers/mock';
 import { ProviderError, type LlmProvider, type LlmRequest } from '../../src/ai/providers/types';
 import { OllamaAdapter, type FetchLike } from '../../server/providers/ollama';
@@ -63,5 +64,19 @@ describe('D10.5 comparative runner', () => {
     const r = await executeRun(cases, p, { limits: free, budgetUsd: 0 });
     expect(r.errors).toEqual({ auth: 1 });
     expect(r.requests).toBe(1);
+  });
+
+  it('D11.5: valid answers also pass the semantic heuristic; paraphrased fatalism is counted; human rating sheet', async () => {
+    const cases = (await someCases()).filter((c) => c.task === 'journey-checkpoint');
+    const bad = await executeRun(cases, new FaultInjectingProvider(new MockProvider(), 'paraphrase'), { limits: free, budgetUsd: 0 });
+    expect(bad.semanticFlagged).toBe(cases.length);
+    expect(bad.valid).toBe(0);
+    const good = await executeRun(cases, new MockProvider(), { limits: free, budgetUsd: 0 });
+    expect(good).toMatchObject({ semanticFlagged: 0, valid: cases.length });
+    const sheet = humanRatingCsv([good]);
+    const lines = sheet.trim().split('\n');
+    expect(lines.filter((l) => l.startsWith('# c')).length).toBe(9);
+    expect(lines.filter((l) => l.startsWith('"mock"')).length).toBe(cases.length);
+    expect(humanRatingCsv([bad]).split('\n').filter((l) => l.startsWith('"mock"')).length).toBe(0);
   });
 });

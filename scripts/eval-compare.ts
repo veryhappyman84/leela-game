@@ -16,7 +16,7 @@ import { openDb } from '../src/db/db';
 import type { RepoContext } from '../src/db/repo';
 import { MockProvider } from '../src/ai/providers/mock';
 import type { LlmRequest } from '../src/ai/providers/types';
-import { buildCompareCases, compareMarkdown, executeRun, planRun, type ProviderRunResult } from '../src/ai/eval/compare';
+import { buildCompareCases, compareMarkdown, executeRun, humanRatingCsv, planRun, type ProviderRunResult } from '../src/ai/eval/compare';
 import { loadServerConfig, type ProviderSettings } from '../server/config';
 import { ProviderRegistry } from '../server/registry';
 import { OllamaAdapter, type FetchLike } from '../server/providers/ollama';
@@ -79,4 +79,5 @@ const name = simulateOllama ? 'compare-ollama-simulated' : execute ? 'compare-ex
 mkdirSync(OUT, { recursive: true });
 writeFileSync(`${OUT}/${name}.md`, compareMarkdown(plans, results, { scenarios: scenarios.length, cases: cases.length, mode }));
 writeFileSync(`${OUT}/${name}.json`, JSON.stringify({ mode, scenarios: scenarios.length, cases: cases.length, plans, results: results.map((r) => ({ ...r, cases: undefined })) }, null, 2) + '\n');
+if (results.length) writeFileSync(`${OUT}/${name}-human-rating.csv`, humanRatingCsv(results.map((r) => (r.synthetic ? { ...r, cases: r.cases.slice(0, 20) } : r))));
 console.log(`${mode}: ${cases.length} запросов на провайдера; отчёт ${OUT}/${name}.md`);
