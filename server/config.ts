@@ -35,6 +35,8 @@ export interface ServerConfig {
   /** Bearer token the app must send; null → every /v1 request is refused. */
   gatewayToken: string | null;
   maxBodyBytes: number;
+  /** D11.2: where consents persist ('memory' = not persisted) and how long they stay valid. */
+  consents: { path: string; ttlHours: number };
   rateLimit: { capacity: number; refillPerMinute: number };
   providers: Record<'mock' | ServerProviderKind, ProviderSettings>;
   /** Owner switches (mirror AiPolicy): external providers and paid APIs. */
@@ -78,6 +80,7 @@ export function loadServerConfig(env: Env = process.env): ServerConfig {
     defaultMode: PROVIDER_MODES.includes(mode) ? mode : 'mock',
     gatewayToken: env.LEELA_GATEWAY_TOKEN?.trim() || null,
     maxBodyBytes: int(env.LEELA_MAX_BODY_BYTES, 512 * 1024),
+    consents: { path: env.LEELA_CONSENT_DB?.trim() || '.leela-data/consents.sqlite', ttlHours: int(env.LEELA_CONSENT_TTL_HOURS, 24) },
     rateLimit: { capacity: int(env.LEELA_RATE_LIMIT_BURST, 10), refillPerMinute: int(env.LEELA_RATE_LIMIT_PER_MINUTE, 10) },
     externalProvidersEnabled: bool(env.LEELA_EXTERNAL_PROVIDERS_ENABLED),
     paidApiApproved: bool(env.LEELA_PAID_API_APPROVED),

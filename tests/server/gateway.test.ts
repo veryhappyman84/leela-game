@@ -113,6 +113,19 @@ describe('D10 gateway: consent, context hash, isolation', () => {
     expect(f.openaiCreate).toHaveBeenCalledTimes(1);
   });
 
+  it('D11.2: a revoked consent is refused; revocation goes through the gateway; no request reaches the provider', async () => {
+    const { gw, body, consent, f } = await setup();
+    const c = await consent('openai');
+    const rv = await gw.handle(post(`/v1/consents/${c}/revoke`, {}));
+    expect(rv.status).toBe(200);
+    const calls = f.openaiCreate.mock.calls.length;
+    expect((await gw.handle(post('/v1/interpret', body({ consentId: c })))).body).toMatchObject({ error: { code: 'consent_revoked' } });
+    expect(f.openaiCreate.mock.calls.length).toBe(calls);
+    const g = await gw.handle({ method: 'GET', path: `/v1/consents/${c}`, headers: auth, body: '' });
+    expect((g.body as { audit: { action: string }[] }).audit.map((a) => a.action)).toEqual(['grant', 'revoke', 'reject']);
+    expect((await gw.handle(post('/v1/consents/unknown-id/revoke', {}))).status).toBe(404);
+  });
+
   it('provider switching needs a new consent', async () => {
     const { gw, body, consent } = await setup();
     const c = await consent('openai');

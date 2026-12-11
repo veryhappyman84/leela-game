@@ -6,9 +6,14 @@
 import { createServer } from 'node:http';
 import { loadServerConfig } from './config';
 import { createGateway } from './gateway';
+import { MemoryConsentStore, SqliteConsentStore } from './consent';
 
 const cfg = loadServerConfig();
-const gw = createGateway(cfg);
+// D11.2: consents persist in SQLite (survive restarts) unless LEELA_CONSENT_DB=memory.
+const consents = cfg.consents.path === 'memory'
+  ? new MemoryConsentStore({ ttlHours: cfg.consents.ttlHours })
+  : await SqliteConsentStore.open(cfg.consents.path, { ttlHours: cfg.consents.ttlHours });
+const gw = createGateway(cfg, { consents });
 /** Origins of the app allowed to call the gateway from a browser (no wildcard). */
 const origins = new Set((process.env.LEELA_ALLOWED_ORIGINS ?? 'http://localhost:5173,http://localhost:4173').split(',').map((s) => s.trim()).filter(Boolean));
 
@@ -46,7 +51,11 @@ const server = createServer((req, res) => {
   req.on('error', () => { if (!res.headersSent) { res.writeHead(400); res.end(); } });
 });
 
+const shutdown = () => server.close(() => { consents.close(); process.exit(0); });
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
+
 server.listen(cfg.port, cfg.host, () => {
   const usable = gw.registry.status().filter((p) => p.usable).map((p) => p.kind).join(', ') || 'нет';
-  console.log(JSON.stringify({ event: 'started', host: cfg.host, port: cfg.port, usableProviders: usable, gatewayTokenConfigured: cfg.gatewayToken !== null }));
+  console.log(JSON.stringify({ event: 'started', host: cfg.host, port: cfg.port, usableProviders: usable, gatewayTokenConfigured: cfg.gatewayToken !== null, consentStore: cfg.consents.path === 'memory' ? 'memory' : 'sqlite' }));
 });

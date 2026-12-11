@@ -11,7 +11,7 @@ import { validateOutput } from '../src/ai/validateOutput';
 import { kbSourceNames } from '../src/kb';
 import { retrieveKb } from '../src/kb/retrieve';
 import { PROVIDER_MODES, type ProviderMode, type ServerConfig } from './config';
-import { ConsentStore } from './consent';
+import { MemoryConsentStore, type ConsentStorage } from './consent';
 import { safeLogger, type Logger } from './log';
 import { RateLimiter } from './rateLimit';
 import { ProviderRegistry, type RegistryDeps } from './registry';
@@ -66,13 +66,13 @@ function tokenOk(header: string | undefined, token: string | null): boolean {
 
 export interface GatewayOptions extends RegistryDeps {
   log?: Logger;
-  consents?: ConsentStore;
+  consents?: ConsentStorage;
   now?: () => number;
 }
 
 export function createGateway(cfg: ServerConfig, opts: GatewayOptions = {}) {
   const registry = new ProviderRegistry(cfg, opts);
-  const consents = opts.consents ?? new ConsentStore();
+  const consents = opts.consents ?? new MemoryConsentStore({ ttlHours: cfg.consents.ttlHours });
   const usage = new UsageTracker();
   const limiter = new RateLimiter(cfg.rateLimit.capacity, cfg.rateLimit.refillPerMinute, opts.now);
   const log = opts.log ?? safeLogger();
@@ -115,7 +115,20 @@ export function createGateway(cfg: ServerConfig, opts: GatewayOptions = {}) {
       const b = ConsentBody.safeParse(json);
       if (!b.success) return fail(400, 'bad_request', 'Неверный формат согласия');
       const r = consents.grant(b.data);
-      return { status: 201, body: { consentId: r.id, grantedAt: r.grantedAt } };
+      log({ event: 'consent_granted', provider: b.data.provider });
+      return { status: 201, body: { consentId: r.id, grantedAt: r.grantedAt, expiresAt: r.expiresAt } };
+    }
+    const cm = /^\/v1\/consents\/([A-Za-z0-9-]{1,100})(\/revoke)?$/.exec(path);
+    if (cm && req.method === 'POST' && cm[2]) {
+      const r = consents.revoke(cm[1]);
+      if (!r) return fail(404, 'consent_not_found', 'Согласие не найдено');
+      log({ event: 'consent_revoked' });
+      return { status: 200, body: { consentId: r.id, revokedAt: r.revokedAt } };
+    }
+    if (cm && req.method === 'GET' && !cm[2]) {
+      const r = consents.get(cm[1]);
+      if (!r) return fail(404, 'consent_not_found', 'Согласие не найдено');
+      return { status: 200, body: { consent: r, audit: consents.audit(r.id) } };
     }
     if (req.method === 'POST' && path === '/v1/interpret') return interpret(json, req.signal);
     return fail(404, 'not_found', 'Не найдено');
