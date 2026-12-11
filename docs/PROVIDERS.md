@@ -56,6 +56,13 @@ LEELA_OPENAI_PRICE_OUTPUT_PER_MTOK=<цена>
    для этого провайдера, адресата и хеша контекста.
 5. Контекст псевдонимизирован.
 
+## Смысловая проверка второй моделью (D11.4)
+```env
+LEELA_SEMANTIC_REVIEWER=ollama            # none | ollama | mock; платный провайдер выбрать нельзя
+LEELA_SEMANTIC_REVIEWER_VALIDATED=false   # true — только по решению владельца после бенчмарка
+```
+Бенчмарк: `npm run eval:semantic` (эвристика), `LEELA_EVAL_EXECUTE=1 npm run eval:semantic -- --reviewer ollama [--composite]` (локальная модель).
+
 ## Сравнение провайдеров
 ```bash
 npm run eval:compare                         # план и оценка стоимости; ничего не отправляется
@@ -63,4 +70,6 @@ npm run eval:compare -- --simulate-ollama    # протокол Ollama на си
 LEELA_EVAL_EXECUTE=1 npm run eval:compare -- --execute --providers <список> --budget <USD>
 ```
 Выполнение идёт через тот же реестр (переключатели владельца, ключи) и останавливается при достижении бюджета.
-Для платных провайдеров без цен прогон не запускается. **Реальные платные прогоны не выполнялись.**
+Для платных провайдеров без цен прогон не запускается. Для выполненного прогона создаётся таблица оценки людьми (`*-human-rating.csv`). **Реальные платные прогоны не выполнялись.**
+
+Облачный пилот: `docs/CLOUD_PILOT.md`, `npm run pilot:preflight`.
